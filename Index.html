@@ -3,155 +3,163 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nhan Du - Lang Im Lang</title>
+<title>Nhạn Du - Làng Im Lặng</title>
 <style>
 *{box-sizing:border-box} body{margin:0;font-family:Georgia,serif;background:#f5efe6;color:#1a1a1a}
 header{background:#12261f;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
 header b{letter-spacing:2px} header small{display:block;font-size:11px;opacity:.8}
-nav a{color:#fff;text-decoration:none;margin-left:16px;font-size:14px}
-.hero{background:#12261f;color:#fff;padding:42px 18px 34px;text-align:center}
+nav a{color:#fff;text-decoration:none;margin-left:16px;font-size:14px;cursor:pointer} nav a.active{color:#e8c97a}
+.hero{background:#12261f;color:#fff;padding:48px 18px 40px;text-align:center}
 .hero .kicker{color:#d8b96a;letter-spacing:3px;font-size:12px}
-.hero h1{font-size:52px;line-height:.95;margin:12px 0 6px} .hero h1 i{color:#e8c97a;font-weight:400}
-.hero p{opacity:.9;max-width:640px;margin:10px auto 18px}
-.btn{display:inline-block;border:0;border-radius:999px;padding:11px 18px;cursor:pointer;font-weight:700}
-.btn-gold{background:#d8b96a;color:#12261f} .btn-dark{background:#fff;color:#12261f;border:1px solid #fff}
-.wrap{max-width:860px;margin:0 auto;padding:18px}
-.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 4px 20px rgba(0,0,0,.06);margin-bottom:16px}
-.muted{color:#666;font-size:14px;line-height:1.6}
-#debug{background:#fff8d6;border:1px solid #e8c97a;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px;white-space:pre-wrap}
-#reader{background:#fff;border-radius:14px;padding:22px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
-#reader p{line-height:1.9;font-size:18px;margin:0 0 14px}
+.hero h1{font-size:54px;line-height:.95;margin:12px 0 6px} .hero h1 i{color:#e8c97a;font-weight:400}
+.hero p{opacity:.9;max-width:640px;margin:10px auto 18px;line-height:1.6}
+.btn{display:inline-block;border:0;border-radius:999px;padding:11px 18px;cursor:pointer;font-weight:700;font-family:inherit}
+.btn-gold{background:#d8b96a;color:#12261f} .btn-dark{background:transparent;color:#fff;border:1px solid #fff} .btn-light{background:#12261f;color:#fff}
+.wrap{max-width:1020px;margin:0 auto;padding:20px}
+h2.section{font-size:26px;margin:22px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:repeat(2,1fr)} .hero h1{font-size:40px} nav{display:none}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.07);display:flex;flex-direction:column}
+.cover{height:210px;background:#e8e0d0;display:flex;align-items:center;justify-content:center;color:#8a7a5f;font-size:13px;text-align:center;padding:12px;position:relative}
+.cover img{width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;top:10px;left:10px;background:#12261f;color:#fff;font-size:11px;padding:5px 9px;border-radius:999px}
+.badge-count{position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:5px 9px;border-radius:999px}
+.card-body{padding:16px;display:flex;flex-direction:column;flex:1}
+.card-body .genre{color:#8a6a1f;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+.card-body h3{margin:7px 0 6px;font-size:20px;line-height:1.3}
+.card-body p{color:#666;font-size:14px;line-height:1.6;margin:0 0 10px;flex:1}
+.meta{color:#888;font-size:13px;margin-bottom:12px}
+#reader{background:#fff;border-radius:16px;padding:24px;box-shadow:0 6px 22px rgba(0,0,0,.07)}
+#reader p{line-height:1.95;font-size:18px;margin:0 0 14px}
 .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
-.controls button{border:1px solid #ccc;background:#fff;border-radius:999px;padding:8px 12px;cursor:pointer}
+.controls button{border:1px solid #ccc;background:#fff;border-radius:999px;padding:8px 13px;cursor:pointer;font-family:inherit}
 .dropdown{position:relative;display:inline-block}
-.dropdown-panel{display:none;position:absolute;left:0;top:calc(100% + 6px);width:300px;max-width:88vw;max-height:320px;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);z-index:20}
+.dropdown-panel{display:none;position:absolute;left:0;top:calc(100% + 6px);width:320px;max-width:88vw;max-height:320px;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);z-index:20}
 .dropdown-panel.open{display:block}
-.dropdown-panel button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eee;background:#fff;padding:10px 12px;cursor:pointer}
-.themes button{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ccc;cursor:pointer}
-@media(max-width:640px){.hero h1{font-size:40px} nav{display:none}}
+.dropdown-panel button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eee;background:#fff;padding:10px 12px;cursor:pointer;font-family:inherit}
+.themes button{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ccc;cursor:pointer}
+.loading{text-align:center;color:#888;padding:30px}
+footer{text-align:center;color:#888;font-size:13px;padding:28px 12px}
 </style>
 </head>
 <body>
-<header><div><b>NHAN DU</b><small>LANG IM LANG - THE SILENT VILLAGE</small></div><nav><a href="#" onclick="showHome();return false">Trang chu</a><a href="#" onclick="showHome();return false">Tac pham</a><a href="#">Tac gia</a><a href="#">Lien he</a></nav></header>
-<section class="hero" id="hero"><div class="kicker">CHINH KICH - BI AN - TRINH THAM LANG QUE</div><h1>TU SACH<br><i>NHAN DU</i></h1><p>Moi lang que deu giau mot su that khong ai dam noi.</p><div><button class="btn btn-gold" onclick="document.getElementById('shelf').scrollIntoView({behavior:'smooth'})">Kham pha tac pham</button> <button class="btn btn-dark">Ve tac gia</button></div></section>
-<div class="wrap">
-<div id="debug">Dang tai du lieu that tu Firestore...</div>
-<div id="shelf"></div>
-<div id="reader" style="display:none"></div>
-<button id="backBtn" onclick="showHome()" style="display:none;margin:12px 0;border:1px solid #ccc;background:#fff;border-radius:999px;padding:10px 16px;cursor:pointer">← Ve Tu sach</button>
+<header><div><b>NHẠN DU</b><small>LÀNG IM LẶNG • THE SILENT VILLAGE</small></div><nav><a id="nav-home" onclick="goHome()">Trang chủ</a><a id="nav-works" onclick="goWorks()">Tác phẩm</a><a onclick="goWorks()">Tác giả</a><a>Liên hệ</a></nav></header>
+
+<!-- TRANG 1: TRANG CHỦ -->
+<div id="view-home">
+<section class="hero"><div class="kicker">CHÍNH KỊCH • BÍ ẨN • TRINH THÁM LÀNG QUÊ</div><h1>TỦ SÁCH<br><i>NHẠN DU</i></h1><p>Mỗi làng quê đều giấu một sự thật không ai dám nói.<br>Viết về làng quê Việt Nam, chính kịch, bí ẩn.</p><div><button class="btn btn-gold" onclick="goWorks()">Khám phá tác phẩm →</button> <button class="btn btn-dark" onclick="goWorks()">Về tác giả</button></div></section>
+<div class="wrap"><h2 class="section">Truyện nổi bật</h2><div id="home-grid" class="grid"><div class="loading">Đang tải tủ sách...</div></div><div style="text-align:center;margin:18px 0"><button class="btn btn-light" onclick="goWorks()">Xem tất cả tác phẩm →</button></div></div>
 </div>
+
+<!-- TRANG 2: TRANG TÁC PHẨM -->
+<div id="view-works" style="display:none">
+<div class="wrap"><h2 class="section">Tất cả tác phẩm</h2><p style="color:#666">Chọn một truyện để đọc. Mỗi truyện có bìa, thể loại, trạng thái và số chương.</p><div id="works-grid" class="grid"><div class="loading">Đang tải tác phẩm...</div></div></div>
+</div>
+
+<!-- TRANG 3: TRANG ĐỌC -->
+<div id="view-reading" style="display:none">
+<div class="wrap"><div style="margin-bottom:12px"><button class="btn" style="background:#fff;border:1px solid #ddd" onclick="goWorks()">← Về Trang Tác phẩm</button> <button class="btn" style="background:#fff;border:1px solid #ddd" onclick="goHome()">⌂ Trang chủ</button></div><div id="reader"></div></div>
+</div>
+
+<footer>Nhạn Du • Làng Im Lặng — Viết về làng quê Việt Nam</footer>
 <script>
 const BASE = "https://firestore.googleapis.com/v1/projects/nhandu-48c8e/databases/(default)/documents";
-const debugEl = document.getElementById('debug');
 function sVal(f){ if(!f) return ""; if(f.stringValue!==undefined) return f.stringValue; if(f.integerValue!==undefined) return f.integerValue; return ""; }
+function escapeHtml(x){ return String(x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function norm(id){ return String(id||"").trim(); }
 function variants(id){ const t=norm(id); return [...new Set([t, t.replace(/_/g,"-"), t.replace(/-/g,"_"), t.replace(/[_-]/g,"")])]; }
 async function fetchJSON(url){
   const res = await fetch(url);
   const text = await res.text();
-  if(text.trim().startsWith("<")) throw new Error("Fetch tra ve HTML thay vi JSON. URL: "+url);
-  let data={}; try{ data=JSON.parse(text); }catch(e){ throw new Error("Khong parse duoc JSON tu "+url); }
-  if(data.error) throw new Error("Firestore loi: "+(data.error.message||"")+" | URL: "+url);
+  if(text.trim().startsWith("<")) throw new Error("Fetch tra ve HTML");
+  const data = JSON.parse(text);
+  if(data.error) throw new Error(data.error.message||"Firestore loi");
   return data;
 }
-let stories=[], currentStory=null, chapters=[], currentChapter=null, authorName="Nhan Du";
-function showHome(){
-  document.getElementById('reader').style.display='none';
-  document.getElementById('backBtn').style.display='none';
-  document.getElementById('shelf').style.display='block';
-  document.getElementById('hero').style.display='block';
-  window.scrollTo({top:0,behavior:'smooth'});
+let stories=[], authorName="Nhạn Du", currentStory=null, chapters=[], currentChapter=null;
+function setNav(view){
+  document.getElementById('nav-home').classList.toggle('active', view==='home');
+  document.getElementById('nav-works').classList.toggle('active', view==='works'||view==='reading');
 }
-async function loadAuthor(){
-  try{ const d=await fetchJSON(BASE+"/tacgia/nhan_du"); authorName=sVal(d.fields && d.fields.butdanh) || "Nhan Du"; }catch(e){ authorName="Nhan Du"; }
-}
-async function loadStories(){
+function goHome(){ document.getElementById('view-home').style.display='block'; document.getElementById('view-works').style.display='none'; document.getElementById('view-reading').style.display='none'; setNav('home'); window.scrollTo({top:0,behavior:'smooth'}); }
+function goWorks(){ document.getElementById('view-home').style.display='none'; document.getElementById('view-works').style.display='block'; document.getElementById('view-reading').style.display='none'; setNav('works'); window.scrollTo({top:0,behavior:'smooth'}); }
+function goReading(){ document.getElementById('view-home').style.display='none'; document.getElementById('view-works').style.display='none'; document.getElementById('view-reading').style.display='block'; setNav('reading'); window.scrollTo({top:0,behavior:'smooth'}); }
+async function loadAll(){
   try{
-    await loadAuthor();
-    const data = await fetchJSON(BASE+"/khotruyen");
-    const docs = data.documents || [];
-    if(!docs.length){ debugEl.textContent="khotruyen tra ve 0 document."; return; }
-    stories = [];
+    try{ const d=await fetchJSON(BASE+"/tacgia/nhan_du"); authorName=sVal(d.fields && d.fields.butdanh)||"Nhạn Du"; }catch(e){}
+    const data=await fetchJSON(BASE+"/khotruyen");
+    const docs=data.documents||[];
+    stories=[];
     for(const d of docs){
-      const sid = d.name.split("/khotruyen/")[1];
+      const sid=d.name.split("/khotruyen/")[1];
       const f=d.fields||{};
-      stories.push({id:sid, tentruyen:sVal(f.tentruyen), theloai:sVal(f.theloai), trangthai:sVal(f.trangthai), gioithieu:sVal(f.gioithieu), tacgia_id:sVal(f.tacgia_id)});
+      stories.push({id:sid, tentruyen:sVal(f.tentruyen), theloai:sVal(f.theloai), trangthai:sVal(f.trangthai), gioithieu:sVal(f.gioithieu), biatruyen:sVal(f.biatruyen), tacgia_id:sVal(f.tacgia_id), chapterCount:0});
     }
-    debugEl.textContent = "ID that trong khotruyen: " + stories.map(s=>"["+s.id+"]").join(" | ") + "\nDa noi duoc Firestore bang REST.";
-    renderShelf();
-    // KHONG tu dong mo chuong - dung o Trang chu
+    // Lay so chuong cho tung truyen
+    for(const st of stories){
+      for(const v of variants(st.id)){
+        try{
+          const cd=await fetchJSON(BASE+"/khotruyen/"+encodeURIComponent(v)+"/chuong");
+          const list=cd.documents||[];
+          if(list.length){ st.chapterCount=list.length; break; }
+          if(cd && list.length===0 && v===variants(st.id)[0]) st.chapterCount=0;
+        }catch(e){}
+      }
+    }
+    renderHome(); renderWorks();
   }catch(e){
-    debugEl.textContent = "Chua tai duoc du lieu that tu Firestore\n"+e.message;
+    document.getElementById('home-grid').innerHTML="<div>Chưa tải được tủ sách. Hãy tải lại trang.</div>";
+    document.getElementById('works-grid').innerHTML="<div>Chưa tải được tác phẩm.</div>";
   }
 }
-function renderShelf(){
-  const el=document.getElementById('shelf');
-  el.innerHTML = stories.map(s=>`<div class="card"><div style="color:#8a6a1f;font-size:12px;letter-spacing:2px">${escapeHtml(s.theloai||"")}</div><h2 style="margin:6px 0">${escapeHtml(s.tentruyen||s.id)}</h2><p class="muted">${escapeHtml(s.gioithieu||"")}</p><div class="muted">Tac gia: ${escapeHtml(authorName)} - Trang thai: ${escapeHtml(s.trangthai||"")}</div><br><button class="btn btn-gold" onclick="openStoryById('${s.id}')">Doc truyen</button></div>`).join("");
+function coverHtml(st){
+  const hasCover = st.biatruyen && st.biatruyen!=="chua_co" && st.biatruyen.startsWith("http");
+  if(hasCover) return `<div class="cover"><img src="${escapeHtml(st.biatruyen)}" alt=""><span class="badge">${escapeHtml(st.trangthai||"")}</span><span class="badge-count">${st.chapterCount} chương</span></div>`;
+  return `<div class="cover"><div><div style="font-size:28px">📖</div><div>Chưa có bìa</div><div style="font-size:11px;margin-top:4px">${escapeHtml(st.tentruyen||"")}</div></div><span class="badge">${escapeHtml(st.trangthai||"")}</span><span class="badge-count">${st.chapterCount} chương</span></div>`;
 }
-function escapeHtml(x){ return String(x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function cardHtml(st){
+  return `<div class="card">${coverHtml(st)}<div class="card-body"><div class="genre">${escapeHtml(st.theloai||"")}</div><h3>${escapeHtml(st.tentruyen||st.id)}</h3><p>${escapeHtml(st.gioithieu||"")}</p><div class="meta">Tác giả: ${escapeHtml(authorName)} • ${st.chapterCount} chương</div><button class="btn btn-gold" onclick="openStoryById('${st.id}')">Đọc truyện →</button></div></div>`;
+}
+function renderHome(){ document.getElementById('home-grid').innerHTML = stories.slice(0,3).map(cardHtml).join("") || "<div>Chưa có truyện.</div>"; }
+function renderWorks(){ document.getElementById('works-grid').innerHTML = stories.map(cardHtml).join("") || "<div>Chưa có truyện.</div>"; }
 async function openStoryById(id){ const st=stories.find(s=>s.id===id); if(st) await openStory(st); }
 async function openStory(st){
-  currentStory=st; chapters=[]; currentChapter=null;
-  document.getElementById('shelf').style.display='none';
-  document.getElementById('hero').style.display='none';
-  document.getElementById('reader').style.display='block';
-  document.getElementById('backBtn').style.display='inline-block';
-  debugEl.textContent += "\nDang doc: khotruyen/"+st.id+"/chuong ...";
+  currentStory=st; chapters=[]; currentChapter=null; goReading();
+  document.getElementById('reader').innerHTML="<div class='loading'>Đang tải chương...</div>";
   let found=false;
-  for(const variant of variants(st.id)){
+  for(const v of variants(st.id)){
     try{
-      const data=await fetchJSON(BASE+"/khotruyen/"+encodeURIComponent(variant)+"/chuong");
+      const data=await fetchJSON(BASE+"/khotruyen/"+encodeURIComponent(v)+"/chuong");
       const docs=data.documents||[];
       if(docs.length){
-        chapters = docs.map(d=>{
-          const cid=d.name.split("/chuong/")[1];
-          const f=d.fields||{};
-          return {id:cid, tenchuong:sVal(f.tenchuong), thutu:parseInt(sVal(f.thutu)||"0",10), noidung:sVal(f.noidung)};
-        }).sort((a,b)=>a.thutu-b.thutu);
-        debugEl.textContent += `\nDung bien the: [${variant}] - tim thay ${chapters.length} chuong.`;
+        chapters=docs.map(d=>{ const cid=d.name.split("/chuong/")[1]; const f=d.fields||{}; return {id:cid, tenchuong:sVal(f.tenchuong), thutu:parseInt(sVal(f.thutu)||"0",10), noidung:sVal(f.noidung)}; }).sort((a,b)=>a.thutu-b.thutu);
         found=true; break;
       }
     }catch(e){}
   }
-  if(!found){ document.getElementById('reader').innerHTML="<p>Chua tim thay chuong nao.</p>"; return; }
+  if(!found){ document.getElementById('reader').innerHTML="<p>Chưa có chương nào.</p>"; return; }
   if(chapters.length) await openChapter(chapters[0]);
 }
 async function openChapter(ch){
   currentChapter=ch;
-  let content = ch.noidung;
+  let content=ch.noidung;
   if(!content){
-    for(const sv of variants(currentStory.id)){
-      for(const cv of variants(ch.id)){
-        try{ const d=await fetchJSON(BASE+"/khotruyen/"+encodeURIComponent(sv)+"/chuong/"+encodeURIComponent(cv)); content=sVal(d.fields && d.fields.noidung); if(content) break; }catch(e){}
-      }
-      if(content) break;
-    }
+    for(const sv of variants(currentStory.id)){ for(const cv of variants(ch.id)){ try{ const d=await fetchJSON(BASE+"/khotruyen/"+encodeURIComponent(sv)+"/chuong/"+encodeURIComponent(cv)); content=sVal(d.fields && d.fields.noidung); if(content) break; }catch(e){} } if(content) break; }
   }
-  ch.noidung = content || "";
+  ch.noidung=content||"";
   renderReader(content);
 }
 function renderReader(content){
   const el=document.getElementById('reader');
-  const idx = chapters.findIndex(c=>c.id===currentChapter.id);
-  const paras = String(content||"").split(/\n\s*\n/).filter(p=>p.trim()!=="");
-  let bodyParas = paras;
+  const paras=String(content||"").split(/\n\s*\n/).filter(p=>p.trim()!=="");
+  let bodyParas=paras;
   if(bodyParas.length && bodyParas[0].trim()===(currentChapter.tenchuong||"").trim()) bodyParas=bodyParas.slice(1);
-  const bodyHtml = bodyParas.length ? bodyParas.map(p=>`<p>${escapeHtml(p.trim())}</p>`).join("") : `<p>Khong tim thay field noidung.</p>`;
-  const tocButtons = chapters.map(c=>`<button onclick="openChapterById('${c.id}')">${escapeHtml(c.tenchuong||c.id)}</button>`).join("");
-  el.innerHTML = `
-    <div style="color:#8a6a1f;font-size:12px;letter-spacing:2px">${escapeHtml(currentStory.theloai||"")}</div>
-    <h2 style="margin:8px 0 4px">${escapeHtml(currentStory.tentruyen||"")}</h2>
-    <div class="muted">Tac gia: ${escapeHtml(authorName)} - ${escapeHtml(currentChapter.tenchuong||"")}</div>
-    <div class="controls">
-      <button onclick="prevChapter()">← Truoc</button>
-      <div class="dropdown"><button onclick="toggleDrop(event,'dropTop')">≡ Muc luc ▾</button><div id="dropTop" class="dropdown-panel">${tocButtons}</div></div>
-      <button onclick="nextChapter()">Sau →</button>
-      <span>Nen:</span><span class="themes"><button style="background:#fff" onclick="setBg('#fff','#1a1a1a')"></button><button style="background:#f5efe6" onclick="setBg('#f5efe6','#1a1a1a')"></button><button style="background:#1a1a1a" onclick="setBg('#1a1a1a','#f5efe6')"></button></span>
-      <span>Co chu:</span><button onclick="changeSize(-1)">A-</button><button onclick="changeSize(1)">A+</button>
-    </div><hr><h3>${escapeHtml(currentChapter.tenchuong||"")}</h3><div id="content">${bodyHtml}</div><hr>
-    <div class="controls"><button onclick="prevChapter()">← Truoc</button><div class="dropdown"><button onclick="toggleDrop(event,'dropBottom')">≡ Muc luc ▾</button><div id="dropBottom" class="dropdown-panel">${tocButtons}</div></div><button onclick="nextChapter()">Sau →</button></div>
-  `;
-  window.scrollTo({top: el.offsetTop-70, behavior:'smooth'});
+  const bodyHtml=bodyParas.length?bodyParas.map(p=>`<p>${escapeHtml(p.trim())}</p>`).join(""):"<p>Chưa có nội dung chương.</p>";
+  const toc=chapters.map(c=>`<button onclick="openChapterById('${c.id}')">${escapeHtml(c.tenchuong||c.id)}</button>`).join("");
+  el.innerHTML=`<div style="color:#8a6a1f;font-size:12px;letter-spacing:2px">${escapeHtml(currentStory.theloai||"")}</div><h2 style="margin:8px 0 4px">${escapeHtml(currentStory.tentruyen||"")}</h2><div style="color:#666;font-size:14px">Tác giả: ${escapeHtml(authorName)} • ${escapeHtml(currentChapter.tenchuong||"")}</div>
+  <div class="controls"><button onclick="prevChapter()">← Trước</button><div class="dropdown"><button onclick="toggleDrop(event,'dropTop')">≡ Mục lục ▾</button><div id="dropTop" class="dropdown-panel">${toc}</div></div><button onclick="nextChapter()">Sau →</button><span>Nền:</span><span class="themes"><button style="background:#fff" onclick="setBg('#fff','#1a1a1a')"></button><button style="background:#f5efe6" onclick="setBg('#f5efe6','#1a1a1a')"></button><button style="background:#1a1a1a" onclick="setBg('#1a1a1a','#f5efe6')"></button></span><span>Cỡ chữ:</span><button onclick="changeSize(-1)">A-</button><button onclick="changeSize(1)">A+</button></div><hr><h3>${escapeHtml(currentChapter.tenchuong||"")}</h3><div id="content">${bodyHtml}</div><hr><div class="controls"><button onclick="prevChapter()">← Trước</button><div class="dropdown"><button onclick="toggleDrop(event,'dropBottom')">≡ Mục lục ▾</button><div id="dropBottom" class="dropdown-panel">${toc}</div></div><button onclick="nextChapter()">Sau →</button><button onclick="goWorks()" style="margin-left:auto">← Về Trang Tác phẩm</button></div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 function toggleDrop(e,id){ e.stopPropagation(); document.querySelectorAll('.dropdown-panel').forEach(p=>{ if(p.id!==id) p.classList.remove('open'); }); document.getElementById(id).classList.toggle('open'); }
 document.addEventListener('click', ()=>{ document.querySelectorAll('.dropdown-panel').forEach(p=>p.classList.remove('open')); });
@@ -161,7 +169,7 @@ function nextChapter(){ const i=chapters.findIndex(c=>c.id===currentChapter.id);
 let fontSize=18;
 function changeSize(d){ fontSize=Math.max(14,Math.min(26,fontSize+d)); document.querySelectorAll('#content p').forEach(p=>p.style.fontSize=fontSize+'px'); }
 function setBg(bg,fg){ const el=document.getElementById('reader'); el.style.background=bg; el.style.color=fg; }
-loadStories();
+loadAll();
 </script>
 </body>
 </html>
