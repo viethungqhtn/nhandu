@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nhạn Du - Làng Im Lặng</title>
+<title>Nhan Du - Lang Im Lang</title>
 <style>
 *{box-sizing:border-box} body{margin:0;font-family:Georgia,serif;background:#f5efe6;color:#1a1a1a}
 header{background:#12261f;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-header b{letter-spacing:2px} header small{display:block;font-size:11px;opacity:.8;letter-spacing:1px}
+header b{letter-spacing:2px} header small{display:block;font-size:11px;opacity:.8}
 nav a{color:#fff;text-decoration:none;margin-left:16px;font-size:14px}
 .hero{background:#12261f;color:#fff;padding:42px 18px 34px;text-align:center}
 .hero .kicker{color:#d8b96a;letter-spacing:3px;font-size:12px}
@@ -22,24 +22,23 @@ nav a{color:#fff;text-decoration:none;margin-left:16px;font-size:14px}
 #reader{background:#fff;border-radius:14px;padding:22px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
 #reader p{line-height:1.9;font-size:18px;margin:0 0 14px}
 .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
-.controls button,.controls select{border:1px solid #ccc;background:#fff;border-radius:999px;padding:8px 12px;cursor:pointer}
+.controls button{border:1px solid #ccc;background:#fff;border-radius:999px;padding:8px 12px;cursor:pointer}
 .dropdown{position:relative;display:inline-block}
 .dropdown-panel{display:none;position:absolute;left:0;top:calc(100% + 6px);width:300px;max-width:88vw;max-height:320px;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);z-index:20}
 .dropdown-panel.open{display:block}
 .dropdown-panel button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eee;background:#fff;padding:10px 12px;cursor:pointer}
-.dropdown-panel button:hover{background:#f5efe6}
 .themes button{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ccc;cursor:pointer}
-input,select{font-family:inherit}
 @media(max-width:640px){.hero h1{font-size:40px} nav{display:none}}
 </style>
 </head>
 <body>
-<header><div><b>NHẠN DU</b><small>LÀNG IM LẶNG • THE SILENT VILLAGE</small></div><nav><a href="#">Trang chủ</a><a href="#">Tác phẩm</a><a href="#">Tác giả</a><a href="#">Liên hệ</a></nav></header>
-<section class="hero"><div class="kicker">CHÍNH KỊCH • BÍ ẨN • TRINH THÁM LÀNG QUÊ</div><h1>TỦ SÁCH<br><i>NHẠN DU</i></h1><p>Mỗi làng quê đều giấu một sự thật không ai dám nói.</p><div><button class="btn btn-gold" onclick="document.getElementById('shelf').scrollIntoView({behavior:'smooth'})">Khám phá tác phẩm →</button> <button class="btn btn-dark">Về tác giả</button></div></section>
+<header><div><b>NHAN DU</b><small>LANG IM LANG - THE SILENT VILLAGE</small></div><nav><a href="#" onclick="showHome();return false">Trang chu</a><a href="#" onclick="showHome();return false">Tac pham</a><a href="#">Tac gia</a><a href="#">Lien he</a></nav></header>
+<section class="hero" id="hero"><div class="kicker">CHINH KICH - BI AN - TRINH THAM LANG QUE</div><h1>TU SACH<br><i>NHAN DU</i></h1><p>Moi lang que deu giau mot su that khong ai dam noi.</p><div><button class="btn btn-gold" onclick="document.getElementById('shelf').scrollIntoView({behavior:'smooth'})">Kham pha tac pham</button> <button class="btn btn-dark">Ve tac gia</button></div></section>
 <div class="wrap">
-<div id="debug">Đang tải dữ liệu thật từ Firestore...</div>
+<div id="debug">Dang tai du lieu that tu Firestore...</div>
 <div id="shelf"></div>
 <div id="reader" style="display:none"></div>
+<button id="backBtn" onclick="showHome()" style="display:none;margin:12px 0;border:1px solid #ccc;background:#fff;border-radius:999px;padding:10px 16px;cursor:pointer">← Ve Tu sach</button>
 </div>
 <script>
 const BASE = "https://firestore.googleapis.com/v1/projects/nhandu-48c8e/databases/(default)/documents";
@@ -50,45 +49,54 @@ function variants(id){ const t=norm(id); return [...new Set([t, t.replace(/_/g,"
 async function fetchJSON(url){
   const res = await fetch(url);
   const text = await res.text();
-  if(text.trim().startsWith("<")) throw new Error("Fetch trả về HTML thay vì JSON. URL đã gọi: "+url+" | Bắt đầu: "+text.slice(0,80));
-  let data={}; try{ data=JSON.parse(text); }catch(e){ throw new Error("Không parse được JSON từ "+url+" | "+text.slice(0,120)); }
-  if(data.error) throw new Error("Firestore lỗi: "+(data.error.message||JSON.stringify(data.error))+" | URL: "+url);
+  if(text.trim().startsWith("<")) throw new Error("Fetch tra ve HTML thay vi JSON. URL: "+url);
+  let data={}; try{ data=JSON.parse(text); }catch(e){ throw new Error("Khong parse duoc JSON tu "+url); }
+  if(data.error) throw new Error("Firestore loi: "+(data.error.message||"")+" | URL: "+url);
   return data;
 }
-let stories=[], currentStory=null, chapters=[], currentChapter=null, authorName="Nhạn Du";
+let stories=[], currentStory=null, chapters=[], currentChapter=null, authorName="Nhan Du";
+function showHome(){
+  document.getElementById('reader').style.display='none';
+  document.getElementById('backBtn').style.display='none';
+  document.getElementById('shelf').style.display='block';
+  document.getElementById('hero').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
 async function loadAuthor(){
-  try{ const d=await fetchJSON(BASE+"/tacgia/nhan_du"); authorName=sVal(d.fields && d.fields.butdanh) || "Nhạn Du"; }catch(e){ authorName="Nhạn Du"; }
+  try{ const d=await fetchJSON(BASE+"/tacgia/nhan_du"); authorName=sVal(d.fields && d.fields.butdanh) || "Nhan Du"; }catch(e){ authorName="Nhan Du"; }
 }
 async function loadStories(){
   try{
     await loadAuthor();
     const data = await fetchJSON(BASE+"/khotruyen");
     const docs = data.documents || [];
-    if(!docs.length){ debugEl.textContent="khotruyen trả về 0 document. Kiểm tra lại Firestore: collection khotruyen có document chưa?"; return; }
+    if(!docs.length){ debugEl.textContent="khotruyen tra ve 0 document."; return; }
     stories = [];
     for(const d of docs){
       const sid = d.name.split("/khotruyen/")[1];
       const f=d.fields||{};
       stories.push({id:sid, tentruyen:sVal(f.tentruyen), theloai:sVal(f.theloai), trangthai:sVal(f.trangthai), gioithieu:sVal(f.gioithieu), tacgia_id:sVal(f.tacgia_id)});
     }
-    debugEl.textContent = "ID thật trong khotruyen: " + stories.map(s=>"["+s.id+"]").join(" | ") + "\nĐã nối được Firestore bằng REST.";
+    debugEl.textContent = "ID that trong khotruyen: " + stories.map(s=>"["+s.id+"]").join(" | ") + "\nDa noi duoc Firestore bang REST.";
     renderShelf();
-    // Auto open first story
-    if(stories.length) await openStory(stories[0]);
+    // KHONG tu dong mo chuong - dung o Trang chu
   }catch(e){
-    debugEl.textContent = "Chưa tải được dữ liệu thật từ Firestore\n"+e.message;
-    console.error(e);
+    debugEl.textContent = "Chua tai duoc du lieu that tu Firestore\n"+e.message;
   }
 }
 function renderShelf(){
   const el=document.getElementById('shelf');
-  el.innerHTML = stories.map(s=>`<div class="card"><div style="color:#8a6a1f;font-size:12px;letter-spacing:2px">${escapeHtml(s.theloai||"")}</div><h2 style="margin:6px 0">${escapeHtml(s.tentruyen||s.id)}</h2><p class="muted">${escapeHtml(s.gioithieu||"")}</p><div class="muted">Tác giả: ${escapeHtml(authorName)} • Trạng thái: ${escapeHtml(s.trangthai||"")}</div><br><button class="btn btn-gold" onclick="openStoryById('${s.id}')">Đọc truyện</button></div>`).join("");
+  el.innerHTML = stories.map(s=>`<div class="card"><div style="color:#8a6a1f;font-size:12px;letter-spacing:2px">${escapeHtml(s.theloai||"")}</div><h2 style="margin:6px 0">${escapeHtml(s.tentruyen||s.id)}</h2><p class="muted">${escapeHtml(s.gioithieu||"")}</p><div class="muted">Tac gia: ${escapeHtml(authorName)} - Trang thai: ${escapeHtml(s.trangthai||"")}</div><br><button class="btn btn-gold" onclick="openStoryById('${s.id}')">Doc truyen</button></div>`).join("");
 }
 function escapeHtml(x){ return String(x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 async function openStoryById(id){ const st=stories.find(s=>s.id===id); if(st) await openStory(st); }
 async function openStory(st){
   currentStory=st; chapters=[]; currentChapter=null;
-  debugEl.textContent += "\nĐang đọc: khotruyen/"+st.id+"/chuong ...";
+  document.getElementById('shelf').style.display='none';
+  document.getElementById('hero').style.display='none';
+  document.getElementById('reader').style.display='block';
+  document.getElementById('backBtn').style.display='inline-block';
+  debugEl.textContent += "\nDang doc: khotruyen/"+st.id+"/chuong ...";
   let found=false;
   for(const variant of variants(st.id)){
     try{
@@ -100,17 +108,16 @@ async function openStory(st){
           const f=d.fields||{};
           return {id:cid, tenchuong:sVal(f.tenchuong), thutu:parseInt(sVal(f.thutu)||"0",10), noidung:sVal(f.noidung)};
         }).sort((a,b)=>a.thutu-b.thutu);
-        debugEl.textContent += `\nDùng biến thể: [${variant}] - tìm thấy ${chapters.length} chương.`;
+        debugEl.textContent += `\nDung bien the: [${variant}] - tim thay ${chapters.length} chuong.`;
         found=true; break;
       }
-    }catch(e){ /* try next variant */ }
+    }catch(e){}
   }
-  if(!found){ debugEl.textContent += "\nĐã thử các biến thể: "+variants(st.id).join(", ")+" - đều 0 chương."; document.getElementById('reader').style.display='block'; document.getElementById('reader').innerHTML="<p>Chưa tìm thấy chương nào cho truyện này.</p>"; return; }
+  if(!found){ document.getElementById('reader').innerHTML="<p>Chua tim thay chuong nao.</p>"; return; }
   if(chapters.length) await openChapter(chapters[0]);
 }
 async function openChapter(ch){
   currentChapter=ch;
-  // If noidung already loaded from list, use it. If empty, fetch single doc with variants.
   let content = ch.noidung;
   if(!content){
     for(const sv of variants(currentStory.id)){
@@ -125,35 +132,24 @@ async function openChapter(ch){
 }
 function renderReader(content){
   const el=document.getElementById('reader');
-  el.style.display='block';
   const idx = chapters.findIndex(c=>c.id===currentChapter.id);
   const paras = String(content||"").split(/\n\s*\n/).filter(p=>p.trim()!=="");
-  // Remove first para if it duplicates title
   let bodyParas = paras;
-  if(bodyParas.length && bodyParas[0].trim()=== (currentChapter.tenchuong||"").trim()) bodyParas=bodyParas.slice(1);
-  const bodyHtml = bodyParas.length ? bodyParas.map(p=>`<p>${escapeHtml(p.trim())}</p>`).join("") : `<p style="color:#a00">Không tìm thấy field noidung trong document ${escapeHtml(currentChapter.id)}. Các field thấy được sẽ hiện ở hộp debug.</p>`;
+  if(bodyParas.length && bodyParas[0].trim()===(currentChapter.tenchuong||"").trim()) bodyParas=bodyParas.slice(1);
+  const bodyHtml = bodyParas.length ? bodyParas.map(p=>`<p>${escapeHtml(p.trim())}</p>`).join("") : `<p>Khong tim thay field noidung.</p>`;
   const tocButtons = chapters.map(c=>`<button onclick="openChapterById('${c.id}')">${escapeHtml(c.tenchuong||c.id)}</button>`).join("");
   el.innerHTML = `
     <div style="color:#8a6a1f;font-size:12px;letter-spacing:2px">${escapeHtml(currentStory.theloai||"")}</div>
     <h2 style="margin:8px 0 4px">${escapeHtml(currentStory.tentruyen||"")}</h2>
-    <div class="muted">Tác giả: ${escapeHtml(authorName)} • ${escapeHtml(currentChapter.tenchuong||"")}</div>
+    <div class="muted">Tac gia: ${escapeHtml(authorName)} - ${escapeHtml(currentChapter.tenchuong||"")}</div>
     <div class="controls">
-      <button onclick="prevChapter()">← Trước</button>
-      <div class="dropdown"><button onclick="toggleDrop(event,'dropTop')">≡ Mục lục ▾</button><div id="dropTop" class="dropdown-panel">${tocButtons}</div></div>
+      <button onclick="prevChapter()">← Truoc</button>
+      <div class="dropdown"><button onclick="toggleDrop(event,'dropTop')">≡ Muc luc ▾</button><div id="dropTop" class="dropdown-panel">${tocButtons}</div></div>
       <button onclick="nextChapter()">Sau →</button>
-      <span style="margin-left:8px">Nền:</span>
-      <span class="themes"><button style="background:#fff" onclick="setBg('#fff','#1a1a1a')"></button><button style="background:#f5efe6" onclick="setBg('#f5efe6','#1a1a1a')"></button><button style="background:#1a1a1a" onclick="setBg('#1a1a1a','#f5efe6')"></button><button style="background:#e8f0e8" onclick="setBg('#e8f0e8','#1a1a1a')"></button></span>
-      <span>Cỡ chữ:</span><button onclick="changeSize(-1)">A-</button><button onclick="changeSize(1)">A+</button>
-    </div>
-    <hr>
-    <h3>${escapeHtml(currentChapter.tenchuong||"")}</h3>
-    <div id="content">${bodyHtml}</div>
-    <hr>
-    <div class="controls">
-      <button onclick="prevChapter()">← Trước</button>
-      <div class="dropdown"><button onclick="toggleDrop(event,'dropBottom')">≡ Mục lục ▾</button><div id="dropBottom" class="dropdown-panel">${tocButtons}</div></div>
-      <button onclick="nextChapter()">Sau →</button>
-    </div>
+      <span>Nen:</span><span class="themes"><button style="background:#fff" onclick="setBg('#fff','#1a1a1a')"></button><button style="background:#f5efe6" onclick="setBg('#f5efe6','#1a1a1a')"></button><button style="background:#1a1a1a" onclick="setBg('#1a1a1a','#f5efe6')"></button></span>
+      <span>Co chu:</span><button onclick="changeSize(-1)">A-</button><button onclick="changeSize(1)">A+</button>
+    </div><hr><h3>${escapeHtml(currentChapter.tenchuong||"")}</h3><div id="content">${bodyHtml}</div><hr>
+    <div class="controls"><button onclick="prevChapter()">← Truoc</button><div class="dropdown"><button onclick="toggleDrop(event,'dropBottom')">≡ Muc luc ▾</button><div id="dropBottom" class="dropdown-panel">${tocButtons}</div></div><button onclick="nextChapter()">Sau →</button></div>
   `;
   window.scrollTo({top: el.offsetTop-70, behavior:'smooth'});
 }
