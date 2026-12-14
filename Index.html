@@ -416,7 +416,7 @@ async function toggleMobileMenu(e){ if(e) e.stopPropagation(); const n=document.
 function closeMobileMenu(){ const n=document.getElementById('main-nav'); if(n) n.classList.remove('open'); }
 document.addEventListener('click',function(e){ const n=document.getElementById('main-nav'); const b=document.getElementById('menu-btn'); if(n && n.classList.contains('open') && !n.contains(e.target) && e.target!==b) n.classList.remove('open'); });
 function showView(name){ closeMobileMenu();
-  ['home','works','reading','studio'].forEach(v=>{
+  ['home','works','reading','studio','profile'].forEach(v=>{
     const el=document.getElementById('view-'+v);
     if(el) el.style.display=(v===name?'block':'none');
   });
