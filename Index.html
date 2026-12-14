@@ -83,6 +83,8 @@ footer{text-align:center;color:#888;font-size:13px;padding:28px 12px}
 #user-menu button:hover{background:#f7f3e8}
 #view-reading #reader{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media print{#view-reading{display:none!important}}
+#reader{position:relative}
+#reader::after{content:"";position:absolute;inset:0;background-image:var(--wm);pointer-events:none}
 </style>
 </head>
 <body>
@@ -125,7 +127,7 @@ footer{text-align:center;color:#888;font-size:13px;padding:28px 12px}
 <label style="font-size:13px">Giới thiệu tác phẩm — tối đa 350 ký tự</label><textarea id="st-gioithieu" rows="3" maxlength="350" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;margin:4px 0 4px" placeholder="Giới thiệu ngắn..." oninput="document.getElementById('st-gioithieu-count').textContent=this.value.length+' / 350 ký tự'"></textarea><div id="st-gioithieu-count" style="font-size:12px;color:#888;text-align:right">0 / 350 ký tự</div>
 <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><div style="background:#f5efe0;border-radius:10px;padding:10px 14px;font-size:13px">Bìa: <span id="st-bia-label">chua_co</span> <button class="btn" style="background:#fff;border:1px solid #ddd;margin-left:6px" onclick="studioAddCover()">+ Thêm bìa</button></div><button class="btn btn-gold" onclick="studioSaveStory()">Lưu tác phẩm</button><button class="btn" id="st-publish-btn" style="background:#0f2a1e;color:#fff" onclick="studioPublish()">Xuất bản</button><span id="st-publish-hint" style="font-size:12px;color:#888"></span></div>
 </div>
-<div id="studio-story-summary" style="border-bottom:1px solid #eee;padding-bottom:12px;margin-bottom:14px"><div style="font-size:12px;letter-spacing:1px;color:#8a6a1f">TRUYỆN ĐANG CHỌN</div><div id="studio-story-summary-text" style="margin-top:6px;color:#666;font-size:14px">Chưa chọn truyện. Bấm 1 truyện bên trái.</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="background:#fff;border:1px solid #ddd" onclick="studioEditStory()">Sửa</button><button class="btn" style="background:#fff;color:#b00;border:1px solid #ddd" onclick="studioDeleteStory()">Xóa</button></div><div style="font-size:12px;color:#888;margin-top:6px">Sửa / Xóa chỉ hiện ở truyện đang chọn bên phải, bên trái chỉ còn tên truyện + chương cho gọn.</div></div>
+<div id="studio-story-summary" style="border-bottom:1px solid #eee;padding-bottom:12px;margin-bottom:14px"><div style="font-size:12px;letter-spacing:1px;color:#8a6a1f">TRUYỆN ĐANG CHỌN</div><div id="studio-story-summary-text" style="margin-top:6px;color:#666;font-size:14px">Chưa chọn truyện. Bấm 1 truyện bên trái.</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="btn-quick-publish" style="display:none;background:#0f2a1e;color:#fff" onclick="studioQuickPublish()">Xuất bản truyện</button><button class="btn" style="background:#fff;border:1px solid #ddd" onclick="studioEditStory()">Sửa</button><button class="btn" style="background:#fff;color:#b00;border:1px solid #ddd" onclick="studioDeleteStory()">Xóa</button></div><div style="font-size:12px;color:#888;margin-top:6px">Sửa / Xóa chỉ hiện ở truyện đang chọn bên phải, bên trái chỉ còn tên truyện + chương cho gọn.</div></div>
 <div id="studio-chapter-editor">
 <div style="font-size:12px;letter-spacing:1px;color:#8a6a1f;margin-bottom:8px">NỘI DUNG CHƯƠNG</div>
 <div id="studio-chapter-empty" style="background:#f7f3e8;border-radius:10px;padding:14px;color:#888;font-size:14px">Chưa chọn chương. Bấm 1 chương bên trái để sửa. Ô viết sẽ mờ / khóa cho tới khi anh chọn chương, để không sửa nhầm.</div>
@@ -250,7 +252,19 @@ function studioHideChapterEditor(){ const e=document.getElementById('studio-chap
 function studioShowChapterEditor(){ const e=document.getElementById('studio-chapter-empty'); const f=document.getElementById('studio-chapter-fields'); if(e) e.style.display='none'; if(f) f.style.display='block'; }
 function studioHideStoryForm(){ const f=document.getElementById('studio-story-form'); if(f) f.style.display='none'; studioAddingStory=false; const b=document.getElementById('btn-add-story'); if(b){ b.disabled=false; b.style.opacity=1; } }
 function studioShowStoryForm(){ const f=document.getElementById('studio-story-form'); if(f) f.style.display='block'; }
+function studioSyncPublishBtn(){ const b=document.getElementById('btn-quick-publish'); if(!b) return; const st=stories.find(x=>x.id===studioStoryId); b.style.display=(st && canManage(st) && st.congkhai===false)?"":"none"; }
+function studioRemindPublish(){ const st=stories.find(x=>x.id===studioStoryId); if(st && st.congkhai===false) alert("Chương đã lưu xong, nhưng truyện chưa được xuất bản nên độc giả chưa thấy.\nHãy bấm thêm nút “Xuất bản truyện” (cạnh nút Sửa) để đưa truyện lên mục Tác phẩm."); }
+async function studioQuickPublish(){
+  const st=stories.find(x=>x.id===studioStoryId); if(!st) return;
+  try{
+    const docs=await fetchAllDocuments("/khotruyen/"+encodeURIComponent(st.id)+"/chuong");
+    if(!docs.some(d=>isPublished(d.fields||{}))){ alert("Truyện cần ít nhất 1 chương đã đăng. Hãy mở chương và bấm “Xuất bản ngay” trước."); return; }
+    await authFetch(BASE+"/khotruyen/"+encodeURIComponent(st.id)+"?updateMask.fieldPaths=congkhai",{method:"PATCH",body:JSON.stringify({fields:{congkhai:{booleanValue:true}}})});
+    st.congkhai=true; studioSyncPublishBtn(); renderHome(); applyFilter(); studioMsg("Đã Xuất bản truyện. Truyện đã hiện ở Tác phẩm.");
+  }catch(e){ studioMsg("Chưa xuất bản được truyện."); }
+}
 async function renderStudioTree(){
+  studioSyncPublishBtn();
   const wrap=document.getElementById('studio-tree'); if(!wrap) return;
   const mine=stories.filter(canManage);
   if(!mine.length){ wrap.innerHTML="<div style='color:#888;font-size:13px'>Chưa có truyện. Bấm + Thêm truyện.</div>"; return; }
@@ -334,7 +348,7 @@ async function studioPublishChapter(){
       await authFetch(BASE+"/khotruyen/"+encodeURIComponent(studioStoryId)+"/chuong/"+encodeURIComponent(studioChapterId)+"?updateMask.fieldPaths=tenchuong&updateMask.fieldPaths=noidung&updateMask.fieldPaths=trangthaichuong&updateMask.fieldPaths=bannhap&updateMask.fieldPaths=ngayxuatban",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       studioChapterBackup=nd; studioDirty=false;
     }
-    await studioReloadChapters(); renderStudioTree(); studioUpdateScheduleUI(); studioDraftText=""; studioUpdateDraftNotice(); studioMsg("Đã Xuất bản ngay. Độc giả đọc được luôn.");
+    await studioReloadChapters(); renderStudioTree(); studioUpdateScheduleUI(); studioDraftText=""; studioUpdateDraftNotice(); studioMsg("Đã Xuất bản chương."); studioRemindPublish();
   }catch(e){ studioMsg("Chưa đăng được chương. Kiểm tra Firestore Rules."); }
 }
 async function studioSaveChapter(){ return studioPublishChapter(); }
@@ -380,12 +394,12 @@ async function studioConfirmSchedule(){
       const body={fields:{tenchuong:{stringValue:ten}, bannhap:{stringValue:nd}, trangthaichuong:{stringValue:"len_lich"}, lichxuatban:{timestampValue:lichISO}}};
       await authFetch(BASE+"/khotruyen/"+encodeURIComponent(studioStoryId)+"/chuong/"+encodeURIComponent(studioChapterId)+"?updateMask.fieldPaths=tenchuong&updateMask.fieldPaths=bannhap&updateMask.fieldPaths=trangthaichuong&updateMask.fieldPaths=lichxuatban",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
     }
-    studioChapterScheduled=true; studioDirty=false; await studioReloadChapters(); renderStudioTree(); studioUpdateScheduleUI(); studioToggleSchedule(); studioDraftText=document.getElementById('st-noidung').value; studioUpdateDraftNotice(); studioMsg("Đã Lên lịch. Đến giờ, ai mở web lên thì chương tự đăng.");
+    studioChapterScheduled=true; studioDirty=false; await studioReloadChapters(); renderStudioTree(); studioUpdateScheduleUI(); studioToggleSchedule(); studioDraftText=document.getElementById('st-noidung').value; studioUpdateDraftNotice(); studioMsg("Đã Lên lịch. Đến giờ, độc giả sẽ đọc được chương."); studioRemindPublish();
   }catch(e){ studioMsg("Chưa lên lịch được. Kiểm tra Firestore Rules."); }
 }
 function studioUpdateScheduleUI(){ const pub=document.getElementById('btn-publish-chapter'); const sch=document.getElementById('btn-schedule-chapter'); if(pub){ pub.style.opacity=studioChapterScheduled?"0.4":"1"; pub.disabled=!!studioChapterScheduled; } if(sch) sch.textContent=studioChapterScheduled?"Sửa lịch":"Lên lịch"; }
 async function studioPublish(){ const st=stories.find(x=>x.id===studioStoryId); if(!st){ alert("Chọn 1 truyện trước đã anh."); return; } let publishedCount=0; try{ const chDocs=await fetchAllDocuments("/khotruyen/"+encodeURIComponent(studioStoryId)+"/chuong"); publishedCount=chDocs.filter(d=>{ const v=sVal((d.fields||{}).trangthaichuong); return !v || v==="da_xuat_ban"; }).length; }catch(e){ publishedCount=st.chapterCount||0; } if(!publishedCount || publishedCount<1){ alert("Chưa xuất bản được: truyện này chưa có chương nào ĐÃ ĐĂNG. Bản nháp / bản hẹn lịch chưa tính. Hãy mở chương, bấm Xuất bản ngay cho ít nhất 1 chương rồi mới xuất bản truyện."); return; } studioStoryId=st.id; studioIsNewStory=false; const tEl=document.getElementById('st-tentruyen'); if(tEl && !tEl.value.trim()) tEl.value=st.tentruyen||""; const gEl=document.getElementById('st-gioithieu'); if(gEl && !gEl.value.trim()) gEl.value=st.gioithieu||""; await studioSaveStoryWithCongkhai(true); studioMsg("Đã Xuất bản truyện. Truyện đã hiện ở Tác phẩm."); }
-async function studioSaveStoryWithCongkhai(congkhaiVal){ const tentruyen=document.getElementById('st-tentruyen').value.trim(); const theloai=document.getElementById('st-theloai').value; const trangthai=document.getElementById('st-trangthai').value; const gioithieu=document.getElementById('st-gioithieu').value; if(!tentruyen){ alert("Nhập tên tác phẩm đã anh."); return; } const body={fields:{tentruyen:{stringValue:tentruyen}, theloai:{stringValue:theloai}, trangthai:{stringValue:trangthai}, gioithieu:{stringValue:gioithieu}, congkhai:{booleanValue:!!congkhaiVal}}}; try{ await authFetch(BASE+"/khotruyen/"+encodeURIComponent(studioStoryId)+"?updateMask.fieldPaths=tentruyen&updateMask.fieldPaths=theloai&updateMask.fieldPaths=trangthai&updateMask.fieldPaths=gioithieu&updateMask.fieldPaths=congkhai",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}); const st=stories.find(x=>x.id===studioStoryId); if(st){ st.tentruyen=tentruyen; st.theloai=theloai; st.trangthai=trangthai; st.gioithieu=gioithieu; st.congkhai=!!congkhaiVal; } studioHideStoryForm(); renderStudioTree(); }catch(e){ studioMsg("Chưa xuất bản được truyện."); } }
+async function studioSaveStoryWithCongkhai(congkhaiVal){ const tentruyen=document.getElementById('st-tentruyen').value.trim(); const theloai=document.getElementById('st-theloai').value; const trangthai=document.getElementById('st-trangthai').value; const gioithieu=document.getElementById('st-gioithieu').value; if(!tentruyen){ alert("Nhập tên tác phẩm đã anh."); return; } const body={fields:{tentruyen:{stringValue:tentruyen}, theloai:{stringValue:theloai}, trangthai:{stringValue:trangthai}, gioithieu:{stringValue:gioithieu}, congkhai:{booleanValue:!!congkhaiVal}}}; try{ await authFetch(BASE+"/khotruyen/"+encodeURIComponent(studioStoryId)+"?updateMask.fieldPaths=tentruyen&updateMask.fieldPaths=theloai&updateMask.fieldPaths=trangthai&updateMask.fieldPaths=gioithieu&updateMask.fieldPaths=congkhai",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}); const st=stories.find(x=>x.id===studioStoryId); if(st){ st.tentruyen=tentruyen; st.theloai=theloai; st.trangthai=trangthai; st.gioithieu=gioithieu; st.congkhai=!!congkhaiVal; } studioHideStoryForm(); renderStudioTree(); renderHome(); applyFilter(); }catch(e){ studioMsg("Chưa xuất bản được truyện."); } }
 function studioPreparePublish(){ studioPublish(); }
 function studioAddCover(){ alert("Phần bìa đang dùng chua_co. Sau này anh có thẻ ngân hàng, nâng cấp Blaze rồi mình nối Storage sau, giờ cứ viết truyện trước."); }
 async function studioDeleteStory(id){ if(!id) id=studioStoryId; const st=stories.find(x=>x.id===id); if(!st) return; if(!confirm("Truyện và các chương sẽ bị xóa vĩnh viễn.\nTruyện: "+(st.tentruyen||id)+"\nBấm OK để tiếp tục.")) return; if(!confirm("Chắc chắn xóa? Xác nhận lần 2 — xóa rồi không khôi phục được.")) return; try{ const docs=await fetchAllDocuments("/khotruyen/"+encodeURIComponent(id)+"/chuong"); for(const d of docs){ const cid=d.name.split("/chuong/")[1]; await authFetch(BASE+"/khotruyen/"+encodeURIComponent(id)+"/chuong/"+encodeURIComponent(cid),{method:"DELETE"}); } await authFetch(BASE+"/khotruyen/"+encodeURIComponent(id),{method:"DELETE"}); stories=stories.filter(x=>x.id!==id); delete studioChaptersMap[id]; if(studioStoryId===id){ studioStoryId=null; studioChapterId=null; studioHideChapterEditor(); } renderStudioTree(); studioMsg("Đã xóa truyện."); }catch(e){ studioMsg("Chưa xóa được. Kiểm tra Firestore Rules."); } }
@@ -452,6 +466,7 @@ let currentUser=null, currentTacgia=null, currentTacgiaId=null;
 async function authFetch(url, opts){ opts=opts||{}; const headers=Object.assign({}, opts.headers||{}, {"Content-Type":"application/json"}); try{ if(window.firebase && firebase.auth && firebase.auth().currentUser){ const tok=await firebase.auth().currentUser.getIdToken(); if(tok) headers["Authorization"]="Bearer "+tok; } }catch(e){} const res=await fetch(url, Object.assign({}, opts, {headers})); if(!res.ok){ let txt=""; try{ txt=await res.text(); }catch(e){} throw new Error("Firestore "+res.status+": "+txt.slice(0,300)); } return res; }
 function authInit(){ try{ if(!window.firebase || !FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey==="DIEN_APIKEY_O_DAY"){ const b=document.getElementById('btn-login'); if(b) b.title="Chưa điền apiKey trong FIREBASE_CONFIG"; return; } firebase.initializeApp(FIREBASE_CONFIG); firebase.auth().onAuthStateChanged(async (u)=>{ currentUser=u||null; studioStoryId=null; studioChapterId=null; if(!u){ currentTacgia=null; currentTacgiaId=null; authUpdateUI(); renderStudio(); return; } await authEnsureTacgia(u); authUpdateUI(); renderStudio(); await publishDue(); }); }catch(e){ console.log("auth init", e); } }
 function authUpdateUI(){
+  setWatermark();
   const area=document.getElementById('auth-area'); if(!area) return;
   if(!currentUser){ area.innerHTML='<button id="btn-login" class="avatar-btn" title="Đăng nhập" aria-label="Đăng nhập" onclick="authLogin()"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg></button>'; return; }
   const av=currentUser.photoURL||""; const nm=(currentTacgia&&currentTacgia.butdanh)||currentUser.displayName||"Tác giả";
@@ -484,7 +499,14 @@ async function openChapter(ch){
   if(!content){ try{ const d=await fetchJSON(BASE+"/khotruyen/"+encodeURIComponent(currentStory.id)+"/chuong/"+encodeURIComponent(ch.id)); content=sVal(d.fields && d.fields.noidung); }catch(e){} }
   ch.noidung=content||""; renderReader(content);
 }
+function setWatermark(){
+  const el=document.getElementById('reader'); if(!el) return;
+  const who=currentUser ? (currentUser.displayName||"Độc giả")+" · "+String(currentUser.uid||"").slice(0,6) : "nhandu.netlify.app";
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220"><g transform="rotate(-28 160 110)" fill="#888" fill-opacity="0.14" font-family="serif" text-anchor="middle"><text x="160" y="105" font-size="24">NHẠN DU</text><text x="160" y="130" font-size="13">${escapeHtml(who)}</text></g></svg>`;
+  el.style.setProperty('--wm',`url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+}
 function renderReader(content){
+  setWatermark();
   const el=document.getElementById('reader');
   const raw=String(content||""); const paras=(raw.includes('\n\n') ? raw.split(/\n\s*\n/) : raw.split(/\r?\n/)).filter(p=>p.trim()!=="");
   let bodyParas=paras; if(bodyParas.length && bodyParas[0].trim()===(currentChapter.tenchuong||"").trim()) bodyParas=bodyParas.slice(1);
