@@ -114,6 +114,9 @@ body.reading header{display:none}
 .grid{gap:14px 12px} .grid .card-body{padding:6px 8px 8px}
 .grid .card-body h3{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12px,3.3vw,14px);line-height:1.3;margin:0 0 2px}
 @media(max-width:520px){.grid{gap:10px 6px} .grid .card-body{padding:5px 5px 6px} .grid .meta{font-size:10.5px}}
+#crop-box{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:10px}
+.crop-card{background:#fff;border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;max-height:100%;overflow:auto} .crop-card small{color:#777}
+.crop-frame{position:relative;overflow:hidden;border-radius:10px;cursor:grab;touch-action:none;background:#eee;flex-shrink:0} .crop-frame img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;user-select:none;pointer-events:none}
 </style>
 </head>
 <body>
@@ -442,10 +445,27 @@ function studioShowCover(url){
   b.innerHTML=(url && url.startsWith("http")) ? `<img src="${escapeHtml(url)}" alt="Bìa truyện" style="display:block;width:120px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;margin-top:8px">` : "Chưa có bìa (bắt buộc)";
 }
 function studioResetCover(url){ coverToken++; pendingCover=""; studioShowCover(url); }
-function shrinkImage(file){
+function cropImage(file){
   return new Promise((ok,fail)=>{ const u=URL.createObjectURL(file); const img=new Image();
-    img.onload=()=>{ const k=Math.min(1,600/img.width); const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); const x=c.getContext('2d'); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u); c.toBlob(bl=>bl?ok(bl):fail(new Error("Không nén được ảnh")),'image/jpeg',0.85); };
-    img.onerror=()=>{ URL.revokeObjectURL(u); fail(new Error("File ảnh bị lỗi")); }; img.src=u; });
+    img.onerror=()=>{ URL.revokeObjectURL(u); fail(new Error("File ảnh bị lỗi")); };
+    img.onload=()=>{
+      const W=Math.round(Math.max(140,Math.min(260,window.innerWidth-70,(window.innerHeight-210)/1.5))), H=Math.round(W*1.5);
+      const base=Math.max(W/img.width,H/img.height); let k=base, x=(W-img.width*k)/2, y=(H-img.height*k)/2, last=null;
+      const box=document.createElement('div'); box.id='crop-box';
+      box.innerHTML=`<div class="crop-card"><b>Chọn phần làm bìa</b><small>Kéo ảnh để canh, trượt thanh để phóng to.</small><div class="crop-frame" style="width:${W}px;height:${H}px"></div><input type="range" min="1" max="3" step="0.01" value="1" aria-label="Phóng to" style="width:${W}px"><div><button class="btn" data-a="no" style="background:#eee">Hủy</button> <button class="btn btn-gold" data-a="yes">Dùng ảnh này</button></div></div>`;
+      const fr=box.querySelector('.crop-frame'); img.draggable=false; fr.appendChild(img);
+      const iw=img.naturalWidth, ih=img.naturalHeight;
+      const paint=()=>{ x=Math.min(0,Math.max(W-iw*k,x)); y=Math.min(0,Math.max(H-ih*k,y)); img.style.width=iw*k+'px'; img.style.height=ih*k+'px'; img.style.transform=`translate(${x}px,${y}px)`; };
+      fr.onpointerdown=e=>{ e.preventDefault(); fr.setPointerCapture(e.pointerId); last=[e.clientX,e.clientY]; };
+      fr.onpointermove=e=>{ if(!last) return; x+=e.clientX-last[0]; y+=e.clientY-last[1]; last=[e.clientX,e.clientY]; paint(); };
+      fr.onpointerup=fr.onpointercancel=()=>{ last=null; };
+      box.querySelector('input').oninput=e=>{ const n=base*e.target.value; x=W/2-(W/2-x)*n/k; y=H/2-(H/2-y)*n/k; k=n; paint(); };
+      const close=()=>{ box.remove(); URL.revokeObjectURL(u); };
+      box.querySelector('[data-a="no"]').onclick=()=>{ close(); ok(null); };
+      box.querySelector('[data-a="yes"]').onclick=()=>{ const c=document.createElement('canvas'); c.width=600; c.height=900; const g=c.getContext('2d'); g.fillStyle="#fff"; g.fillRect(0,0,600,900); g.drawImage(img,-x/k,-y/k,W/k,H/k,0,0,600,900); close(); c.toBlob(bl=>bl?ok(bl):fail(new Error("Không nén được ảnh")),'image/jpeg',0.85); };
+      document.body.appendChild(box); paint();
+    };
+    img.src=u; });
 }
 function studioAddCover(){
   if(coverBusy) return;
@@ -457,9 +477,11 @@ async function studioUploadCover(file){
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)){ alert("Chỉ nhận ảnh JPG, PNG hoặc WebP."); return; }
   if(file.size>5*1024*1024){ alert("Ảnh lớn hơn 5 MB. Chỉ nhận ảnh từ 5 MB trở xuống."); return; }
   const id=(studioIsNewStory||!studioStoryId)?null:studioStoryId; const token=coverToken;
-  const label=document.getElementById('st-bia-label'); coverBusy=true; if(label) label.textContent="Đang tải bìa lên…";
+  const label=document.getElementById('st-bia-label'); coverBusy=true;
   try{
-    const fd=new FormData(); fd.append('file',await shrinkImage(file),'bia.jpg'); fd.append('upload_preset',UPLOAD_PRESET);
+    const blob=await cropImage(file); if(!blob) return;
+    if(label) label.textContent="Đang tải bìa lên…";
+    const fd=new FormData(); fd.append('file',blob,'bia.jpg'); fd.append('upload_preset',UPLOAD_PRESET);
     const res=await fetch("https://api.cloudinary.com/v1_1/"+CLOUD_NAME+"/image/upload",{method:"POST",body:fd});
     const data=await res.json(); if(!res.ok||!data.secure_url) throw new Error((data.error&&data.error.message)||"Tải lên thất bại");
     const url=data.secure_url.replace("/upload/","/upload/f_auto,q_auto/");
