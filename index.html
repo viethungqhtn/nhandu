@@ -170,7 +170,7 @@ body.reading header{display:none}
 <div style="display:flex;gap:6px;margin-bottom:8px"><button class="btn" style="background:#fff;border:1px solid #ddd;font-weight:700" onclick="studioWrap('**')">B</button><button class="btn" style="background:#fff;border:1px solid #ddd;font-style:italic" onclick="studioWrap('*')">I</button><span style="font-size:12px;color:#888;align-self:center">Bôi đen chữ rồi bấm B / I (lưu dạng **...** / *...*)</span></div>
 <div id="studio-draft-notice" style="display:none;background:#fff3cd;border:1px solid #e6c200;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px">⚠️ Chương này <b>đang có bản nháp</b> chưa đăng (<span id="studio-draft-count">0</span> ký tự). Đang hiển thị bản đã đăng. Muốn sửa tiếp bản nháp thì bấm: <button class="btn btn-gold" style="margin-left:6px" onclick="studioLoadDraft()">Nạp bản nháp lên sửa</button></div><textarea id="st-noidung" rows="14" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px" placeholder="Nội dung chương... Mỗi dòng xuống dòng là 1 đoạn." oninput="studioOnContentInput()"></textarea>
 <div id="st-noidung-count" style="font-size:12px;color:#888;text-align:right;margin-top:4px">0 / 3500 ký tự tối thiểu mới đăng được</div>
-<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button id="btn-publish-chapter" class="btn btn-gold" onclick="studioPublishChapter()">Xuất bản ngay</button><button id="btn-draft-chapter" class="btn" style="background:#fff;border:1px solid #ddd" onclick="studioSaveDraft()">Lưu nháp</button><button id="btn-schedule-chapter" class="btn" style="background:#fff;border:1px solid #ddd" onclick="studioToggleSchedule()">Lên lịch</button></div><div id="studio-schedule-box" style="display:none;margin-top:10px;background:#f7f3e8;border-radius:10px;padding:12px"><label style="font-size:13px">Chọn ngày + giờ đăng</label><input id="st-lich" type="datetime-local" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;margin:6px 0"><div style="display:flex;gap:8px"><button class="btn btn-gold" onclick="studioConfirmSchedule()">Xác nhận lịch</button><button class="btn" style="background:#fff;border:1px solid #ddd" onclick="studioToggleSchedule()">Đóng</button></div><div id="studio-schedule-hint" style="font-size:12px;color:#666;margin-top:6px">Đến giờ hẹn, ai mở web lên thì chương tự đăng. Nút Xuất bản ngay sẽ bị mờ cho tới khi anh bấm Sửa lịch.</div></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn studio-mobile-only" style="background:#fff;border:1px solid #ddd;display:none" onclick="studioShowList()">← Tủ truyện</button><span id="studio-msg" style="font-size:13px;color:#0f6b3a;align-self:center"></span></div>
+<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button id="btn-publish-chapter" class="btn btn-gold" onclick="studioPublishChapter()">Xuất bản ngay</button><button id="btn-draft-chapter" class="btn" style="background:#fff;border:1px solid #ddd" onclick="studioSaveDraft()">Lưu nháp</button><button id="btn-schedule-chapter" class="btn" style="background:#fff;border:1px solid #ddd" onclick="studioToggleSchedule()">Lên lịch</button><button id="btn-delete-chapter" class="btn" style="background:#fff;border:1px solid #e4a5a5;color:#b03030;margin-left:auto" onclick="studioDeleteChapter()">Xóa chương</button></div><div id="studio-schedule-box" style="display:none;margin-top:10px;background:#f7f3e8;border-radius:10px;padding:12px"><label style="font-size:13px">Chọn ngày + giờ đăng</label><input id="st-lich" type="datetime-local" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;margin:6px 0"><div style="display:flex;gap:8px"><button class="btn btn-gold" onclick="studioConfirmSchedule()">Xác nhận lịch</button><button class="btn" style="background:#fff;border:1px solid #ddd" onclick="studioToggleSchedule()">Đóng</button></div><div id="studio-schedule-hint" style="font-size:12px;color:#666;margin-top:6px">Đến giờ hẹn, ai mở web lên thì chương tự đăng. Nút Xuất bản ngay sẽ bị mờ cho tới khi anh bấm Sửa lịch.</div></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn studio-mobile-only" style="background:#fff;border:1px solid #ddd;display:none" onclick="studioShowList()">← Tủ truyện</button><span id="studio-msg" style="font-size:13px;color:#0f6b3a;align-self:center"></span></div>
 </div>
 </div>
 </div>
@@ -282,6 +282,33 @@ function studioApplyMobileDefault(){ if(studioIsMobile()){ studioShowList(); } e
 function studioMsg(t){ const el=document.getElementById('studio-msg'); if(el) el.textContent=t; setTimeout(()=>{ if(el) el.textContent=""; },4000); }
 function studioCheckDirty(){ if(!studioDirty) return true; return confirm("Chưa lưu, có chắc muốn chuyển? Nội dung chưa lưu sẽ mất."); }
 function studioOnContentInput(){ const el=document.getElementById('st-noidung'); if(!el) return; studioDirty=true; const c=document.getElementById('st-noidung-count'); if(c) c.textContent=el.value.length+" / 3500 ký tự tối thiểu mới lưu được"; const btn=document.getElementById('btn-save-chapter'); if(btn){ btn.disabled=el.value.length<3500; btn.style.opacity=el.value.length<3500?0.5:1; } }
+function nextOrder(docs){ return docs.reduce((m,d)=>Math.max(m,parseInt(sVal((d.fields||{}).thutu)||"0",10)||0),0)+1; }
+let deletingChapter=false;
+async function studioDeleteChapter(){
+  if(!studioStoryId || !studioChapterId || deletingChapter) return;
+  const sid=studioStoryId, cid=studioChapterId, st=stories.find(x=>x.id===sid);
+  const close=()=>{ studioChapterId=null; studioDirty=false; studioChapterScheduled=false; studioHideChapterEditor(); };
+  if(cid==="chuong_moi"){ if(confirm("Bỏ chương mới chưa lưu này?")) close(); return; }
+  const name=document.getElementById('st-tenchuong').value.trim()||"(chưa đặt tên)";
+  if(!confirm("Xóa vĩnh viễn chương: "+name+"\nCả bản đã đăng và bản nháp sẽ mất, không khôi phục được.")) return;
+  const path="/khotruyen/"+encodeURIComponent(sid);
+  deletingChapter=true;
+  try{
+    await authFetch(BASE+path+"/chuong/"+encodeURIComponent(cid),{method:"DELETE"});
+    close(); dueChapters=dueChapters.filter(d=>!(d.sid===sid && d.cid===cid));
+    await studioReloadChapters();
+    const docs=await fetchAllDocuments(path+"/chuong");
+    let msg="Đã xóa chương.";
+    if(st && st.congkhai!==false && !docs.some(d=>isPublished(d.fields||{}))){
+      await authFetch(BASE+path+"?updateMask.fieldPaths=congkhai",{method:"PATCH",body:JSON.stringify({fields:{congkhai:{booleanValue:false}}})});
+      st.congkhai=false; msg="Đã xóa chương. Truyện không còn chương nào đã đăng nên tạm ẩn khỏi mục Tác phẩm.";
+      alert(msg);
+    }
+    const sum=document.getElementById('studio-story-summary-text'); if(sum && st) sum.innerHTML=`<b>${escapeHtml(st.tentruyen||"")}</b> • ${escapeHtml(st.theloai||"")} • ${st.chapterCount} chương • ${escapeHtml(st.trangthai||"")}`;
+    renderStudioTree(); renderHome(); applyFilter(); studioMsg(msg);
+  }catch(e){ console.log("deleteChapter",e); alert("Chưa xóa được chương. Thử lại sau nhé."); }
+  finally{ deletingChapter=false; }
+}
 function studioHideChapterEditor(){ const e=document.getElementById('studio-chapter-empty'); const f=document.getElementById('studio-chapter-fields'); if(e) e.style.display='block'; if(f) f.style.display='none'; const t=document.getElementById('st-tenchuong'); const n=document.getElementById('st-noidung'); if(t) t.value=""; if(n) n.value=""; const c=document.getElementById('st-noidung-count'); if(c) c.textContent="0 / 3500 ký tự tối thiểu mới đăng được"; }
 function studioShowChapterEditor(){ const e=document.getElementById('studio-chapter-empty'); const f=document.getElementById('studio-chapter-fields'); if(e) e.style.display='none'; if(f) f.style.display='block'; }
 function studioHideStoryForm(){ const f=document.getElementById('studio-story-form'); if(f) f.style.display='none'; studioAddingStory=false; const b=document.getElementById('btn-add-story'); if(b){ b.disabled=false; b.style.opacity=1; } }
@@ -381,7 +408,7 @@ async function studioPublishChapter(){
   try{
     const nowISO=new Date().toISOString();
     if(studioChapterId==="chuong_moi" || !studioChapterId){
-      const docs=await fetchAllDocuments("/khotruyen/"+encodeURIComponent(studioStoryId)+"/chuong"); const nextNum=docs.length+1;
+      const docs=await fetchAllDocuments("/khotruyen/"+encodeURIComponent(studioStoryId)+"/chuong"); const nextNum=nextOrder(docs);
       const body={fields:{tenchuong:{stringValue:ten}, thutu:{integerValue:String(nextNum)}, noidung:{stringValue:nd}, trangthaichuong:{stringValue:"da_xuat_ban"}, bannhap:{stringValue:""}, lichxuatban:{timestampValue:nowISO}, ngayxuatban:{timestampValue:nowISO}}};
       const res=await authFetch(BASE+"/khotruyen/"+encodeURIComponent(studioStoryId)+"/chuong",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       const data=await res.json(); const newId=(data.name||"").split("/").pop(); if(!newId) throw new Error("no id");
@@ -404,7 +431,7 @@ async function studioSaveDraft(){
   const cu=(studioChaptersMap[studioStoryId]||[]).find(c=>c.id===studioChapterId); const daDang=!!cu && (!cu.trangthaichuong || cu.trangthaichuong==="da_xuat_ban");
   try{
     if(studioChapterId==="chuong_moi" || !studioChapterId){
-      const docs=await fetchAllDocuments("/khotruyen/"+encodeURIComponent(studioStoryId)+"/chuong"); const nextNum=docs.length+1;
+      const docs=await fetchAllDocuments("/khotruyen/"+encodeURIComponent(studioStoryId)+"/chuong"); const nextNum=nextOrder(docs);
       const body={fields:{tenchuong:{stringValue:ten||"Chương chưa đặt tên"}, thutu:{integerValue:String(nextNum)}, noidung:{stringValue:""}, trangthaichuong:{stringValue:"nhap"}, bannhap:{stringValue:nd}}};
       const res=await authFetch(BASE+"/khotruyen/"+encodeURIComponent(studioStoryId)+"/chuong",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       const data=await res.json(); const newId=(data.name||"").split("/").pop(); if(!newId) throw new Error("no id");
@@ -429,7 +456,7 @@ async function studioConfirmSchedule(){
   if(nd.length<3500){ alert('Chưa đủ 3500 ký tự để Lên lịch, mới có '+nd.length+' ký tự. Viết thêm rồi mới hẹn lịch được.'); return; }
   try{
     if(studioChapterId==="chuong_moi" || !studioChapterId){
-      const docs=await fetchAllDocuments("/khotruyen/"+encodeURIComponent(studioStoryId)+"/chuong"); const nextNum=docs.length+1;
+      const docs=await fetchAllDocuments("/khotruyen/"+encodeURIComponent(studioStoryId)+"/chuong"); const nextNum=nextOrder(docs);
       const body={fields:{tenchuong:{stringValue:ten||"Chương chưa đặt tên"}, thutu:{integerValue:String(nextNum)}, noidung:{stringValue:""}, trangthaichuong:{stringValue:"len_lich"}, bannhap:{stringValue:nd}, lichxuatban:{timestampValue:lichISO}}};
       const res=await authFetch(BASE+"/khotruyen/"+encodeURIComponent(studioStoryId)+"/chuong",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       const data=await res.json(); studioChapterId=(data.name||"").split("/").pop();
