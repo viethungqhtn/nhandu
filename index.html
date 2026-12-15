@@ -117,6 +117,8 @@ body.reading header{display:none}
 #crop-box{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:10px}
 .crop-card{background:#fff;border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;max-height:100%;overflow:auto} .crop-card small{color:#777}
 .crop-frame{position:relative;overflow:hidden;border-radius:10px;cursor:grab;touch-action:none;background:#eee;flex-shrink:0} .crop-frame img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;user-select:none;pointer-events:none}
+@keyframes flash{50%{box-shadow:0 0 0 8px rgba(233,179,95,.8)}}
+#btn-quick-publish.flash{animation:flash .8s ease 4}
 </style>
 </head>
 <body>
@@ -285,7 +287,12 @@ function studioShowChapterEditor(){ const e=document.getElementById('studio-chap
 function studioHideStoryForm(){ const f=document.getElementById('studio-story-form'); if(f) f.style.display='none'; studioAddingStory=false; const b=document.getElementById('btn-add-story'); if(b){ b.disabled=false; b.style.opacity=1; } }
 function studioShowStoryForm(){ const f=document.getElementById('studio-story-form'); if(f) f.style.display='block'; }
 function studioSyncPublishBtn(){ const b=document.getElementById('btn-quick-publish'); if(!b) return; const st=stories.find(x=>x.id===studioStoryId); b.style.display=(st && canManage(st) && st.congkhai===false)?"":"none"; }
-function studioRemindPublish(){ const st=stories.find(x=>x.id===studioStoryId); if(st && st.congkhai===false) alert("Chương đã lưu xong, nhưng truyện chưa được xuất bản nên độc giả chưa thấy.\nHãy bấm thêm nút “Xuất bản truyện” (cạnh nút Sửa) để đưa truyện lên mục Tác phẩm."); }
+function studioRemindPublish(){ const st=stories.find(x=>x.id===studioStoryId); if(st && st.congkhai===false){ alert("Chương đã lưu xong, nhưng truyện chưa được xuất bản nên độc giả chưa thấy.\nHãy bấm thêm nút “Xuất bản truyện” (cạnh nút Sửa) để đưa truyện lên mục Tác phẩm."); studioGoPublishBtn(); } }
+function studioGoPublishBtn(){
+  studioHideStoryForm(); studioSyncPublishBtn();
+  const b=document.getElementById('btn-quick-publish'); if(!b) return;
+  setTimeout(()=>{ b.scrollIntoView({behavior:'smooth',block:'center'}); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); },100);
+}
 async function studioQuickPublish(){
   const st=stories.find(x=>x.id===studioStoryId); if(!st) return;
   const miss=missingFields({...st,cover:st.biatruyen}); if(miss.length){ alertMissing(miss); studioEditStory(); return; }
