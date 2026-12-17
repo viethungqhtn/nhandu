@@ -27,7 +27,7 @@ function paintAvatar(){
   const a=$('#auth-area');if(!a)return;
   if(!ME){a.innerHTML='<button class="avatar-btn" id="av" aria-label="Đăng nhập"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg></button>';$('#av').onclick=e=>{e.stopPropagation();openLogin()};return}
   const nm=PROFILE?.butdanh||ME.displayName||'?';
-  a.innerHTML=`<button class="avatar-btn" id="av" aria-label="Tài khoản">${AV()?`<img src="${esc(AV())}" alt="" referrerpolicy="no-referrer">`:esc(nm[0].toUpperCase())}</button><div class="pop" id="user-menu"><a href="ho-so.html">Hồ sơ</a><a href="hoat-dong.html">Hoạt động</a><a href="dieu-khoan.html">Điều khoản</a><a href="lien-he.html">Liên hệ</a><a href="cai-dat.html">Cài đặt</a>${isStaff()?'<a href="quan-tri.html">Quản trị</a>':''}<button id="lo">Đăng xuất</button><div class="dz">Vùng nguy hiểm</div><a class="red" href="cai-dat.html#xoa">Xóa tài khoản</a></div>`;
+  a.innerHTML=`<button class="avatar-btn" id="av" aria-label="Tài khoản">${AV()?`<img src="${esc(AV())}" alt="" referrerpolicy="no-referrer">`:esc(nm[0].toUpperCase())}</button><div class="pop" id="user-menu"><a href="ho-so.html">Hồ sơ</a><a href="hoat-dong.html">Hoạt động</a><a href="dieu-khoan.html">Điều khoản</a><a href="lien-he.html">Liên hệ</a><a href="cai-dat.html">Cài đặt</a>${isStaff()?'<a href="quan-tri.html">Quản trị</a>':''}<button id="lo">Đăng xuất</button></div>`;
   $('#av').onclick=e=>{e.stopPropagation();document.querySelectorAll('.pop').forEach(x=>x.classList.remove('open'));$('#user-menu').classList.toggle('open')};
   $('#user-menu').onclick=e=>e.stopPropagation();
   $('#lo').onclick=async()=>{await auth.signOut();openLogin()};
