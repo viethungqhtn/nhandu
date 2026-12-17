@@ -12,6 +12,9 @@
 #cnt{color:var(--mute);font-size:13px;margin:0 0 12px}
 .empty{text-align:center;padding:40px 0;color:var(--mute)}.empty svg{opacity:.35;margin-bottom:8px}
 .pg{display:flex;justify-content:center;gap:6px;margin:24px 0;flex-wrap:wrap}.pg button{min-width:36px;height:36px;border:1px solid #d8d0bd;background:#fff;border-radius:8px;color:var(--navy);font-weight:600}.pg button.on{background:var(--navy);color:#fff}.pg button:disabled{opacity:.4}
+.hd.hd-no-search .brand.brand-full>span,.hd.hd-no-search .brand.brand-full small{display:block}
+.hd.hd-no-search .brand.brand-full .logo-word{font-size:24px}
+@media(max-width:768px){.hd.hd-no-search .brand.brand-full .logo-word{font-size:19px}.hd.hd-no-search .brand.brand-full small{font-size:10px}}
 </style></head>
 <body><header id="hd"></header>
 <main class="wrap">
@@ -48,7 +51,7 @@ async function search(){
 async function show(){
   url();
   if(!all.length){out.innerHTML=`<p id="cnt">Tìm thấy 0 tác phẩm phù hợp</p><div class="empty"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0A3560" stroke-width="1.6"><path d="M2 5c3-1 6-1 10 2 4-3 7-3 10-2v13c-3-1-6-1-10 2-4-3-7-3-10-2z"/><path d="M12 7v13"/></svg><div>Không tìm thấy truyện nào cho "${esc(q.trim())}"</div><br><button class="btn" id="clr">Xóa bộ lọc</button></div>`;
-    document.getElementById('clr').onclick=()=>{tl='';tt='';$tl.value='';$tt.value='';q='';$q.value='';search()};return}
+    document.getElementById('clr').onclick=()=>{tl='';tt='';$tl.value='';$tt.value='';search()};return}
   const items=all.slice((page-1)*PER,page*PER),my=seq;
   await Promise.all([...new Set(items.map(s=>s.tacgia_id).filter(Boolean))].filter(i=>!(i in authors)).map(async i=>{try{const a=await db.collection('tacgia').doc(i).get();authors[i]=a.exists?a.data().butdanh:null}catch(e){authors[i]=null}}));
   if(my!==seq)return;
