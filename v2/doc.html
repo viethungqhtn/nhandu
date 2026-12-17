@@ -94,7 +94,7 @@ ${last?`<div class="end">Bạn đã đọc hết truyện này. Quay về trang 
 function drawAa(){
   const ln=y=>`<svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${y.map(v=>`<path d="M4 ${v}h14"/>`).join('')}</svg>`;
   const p=document.getElementById('ap');
-  p.innerHTML=`<div class="r">${BGS.map((b,j)=>`<button class="sw${pref.c===j?' on':''}" data-c="${j}" aria-label="${b[0]}" title="${b[0]}" style="background:${b[1]}"></button>`).join('')}</div>
+  p.innerHTML=`<div class="r">${BGS.map((b,j)=>`<button class="sw${pref.c===j?' on':''}" data-c="${j}" aria-label="${b[0]}" title="${b[0]}" style="background:${b[1]}!important"></button>`).join('')}</div>
 <div class="r"><button data-f="-1" aria-label="Giảm cỡ chữ" title="Chữ nhỏ hơn"><span style="font-size:13px">A</span>−</button><button data-f="1" aria-label="Tăng cỡ chữ" title="Chữ to hơn"><span style="font-size:21px">A</span>+</button></div>
 <div class="r"><button data-l="-1" aria-label="Giảm giãn dòng" title="Dòng sát lại">${ln([7,11,15])}</button><button data-l="1" aria-label="Tăng giãn dòng" title="Dòng thưa ra">${ln([4,11,18])}</button></div>`;
   const re=()=>{applyPref();drawAa()};
