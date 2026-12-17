@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="css/style.css"></head>
 <body><header id="hd"></header>
 <nav class="tabs" id="tabs" aria-label="Xếp hạng"><button class="tab" data-t="doc">Đọc nhiều</button><button class="tab" data-t="moi">Mới</button><button class="tab" data-t="hoanthanh">Hoàn thành</button></nav>
-<main class="wrap"><div class="bar"><select id="gsel" aria-label="Thể loại"><option value="">Thể loại: Tất cả</option></select></div><div id="grid" class="grid"></div><div id="note" class="msg" style="display:none"></div></main>
+<main class="wrap"><div id="grid" class="grid"></div><div id="note" class="msg" style="display:none"></div></main>
 <footer id="footer"></footer>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -29,14 +29,12 @@ async function load(t){
   if(t!==tab)return;list=cache[t];paint();
 }
 function paint(){
-  const gl=document.getElementById('gsel').value,g=document.getElementById('grid'),n=document.getElementById('note');
-  const l=list.filter(s=>!gl||s.theloai===gl);
+  const g=document.getElementById('grid'),n=document.getElementById('note');
+  const l=list;
   g.innerHTML=l.map(s=>cardHtml(s,authors[s.tacgia_id])).join('');
   n.style.display=l.length?'none':'block';n.textContent='Chưa có truyện nào.';
 }
 document.getElementById('tabs').onclick=e=>{if(e.target.dataset.t)load(e.target.dataset.t)};
-document.getElementById('gsel').onchange=paint;
-db.collection('danhmuc').doc('theloai').get().then(s=>(s.data()?.danh_sach||[]).forEach(x=>document.getElementById('gsel').add(new Option(x,x)))).catch(()=>{});
 let x0=null;document.body.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
 document.body.addEventListener('touchend',e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)<70)return;const i=TABS.indexOf(tab)+(d<0?1:-1);if(TABS[i])load(TABS[i])});
 load(TABS.includes(tab)?tab:'doc');
