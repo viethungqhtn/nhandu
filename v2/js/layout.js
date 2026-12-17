@@ -5,7 +5,7 @@ const isStaff=()=>PROFILE&&['admin','chu_web'].includes(PROFILE.vaitro);
 function mountLayout(o={}){
   const lite=o.lite;
   $('#hd').outerHTML=`<header class="hd" id="hd"><a class="brand" href="index.html" aria-label="Về Trang chủ">${LOGO}<span><div class="logo-word">ReadPen</div><small>Every Pen, A World.</small></span></a>
-${lite?'<span style="flex:1"></span>':`<form class="sbox" id="sform"><input id="sq" placeholder="Tìm truyện..." aria-label="Tìm truyện"><button type="submit" aria-label="Tìm kiếm" title="Tìm kiếm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5"/></svg></button></form>
+${lite?'<span style="flex:1"></span>':`${o.noSearch?'<span style="flex:1"></span>':`<form class="sbox" id="sform"><input id="sq" placeholder="Tìm truyện..." aria-label="Tìm truyện"><button type="submit" aria-label="Tìm kiếm" title="Tìm kiếm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5"/></svg></button></form>`}
 <button class="ib" id="pen" aria-label="Studio">✎</button>`}
 <button class="ib" id="bell" aria-label="Thông báo">🔔</button><span class="rel" id="auth-area"></span></header>`;
   const f=$('#footer');if(f)f.innerHTML='© ReadPen - Every Pen, A World.';
