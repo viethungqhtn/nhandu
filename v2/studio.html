@@ -3,7 +3,7 @@
 <title>Studio - ReadPen</title><meta name="theme-color" content="#FDFBF4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=EB+Garamond:ital,wght@0,700;1,500&family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 <style>
 #sg{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
 .c2{background:#fff;border-radius:14px;padding:14px;box-shadow:0 4px 16px rgba(0,0,0,.06);margin-bottom:12px}
@@ -57,7 +57,7 @@
 <script>
 mountLayout({lite:true});
 const g=id=>document.getElementById(id),inc=firebase.firestore.FieldValue.increment,CLOUD='lbcmqtf4',PRESET='nhandu_bia';
-let MY=[],SID=null,CH=[],pane='none',E=null,COV='',dirty=false,busy=false,formNew=false,CAN=true,TL=[],started=false,TT=['Đang ra','Hoàn thành'];
+let LERR='',MY=[],SID=null,CH=[],pane='none',E=null,COV='',dirty=false,busy=false,formNew=false,CAN=true,TL=[],started=false,TT=['Đang ra','Hoàn thành'];
 const SEL=()=>MY.find(s=>s.id===SID),mobile=()=>innerWidth<=768;
 const toast=t=>{const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)};
 const sref=()=>db.collection('khotruyen').doc(SID),cref=i=>sref().collection('chuong').doc(i),bref=i=>sref().collection('bannhap').doc(i);
@@ -89,14 +89,14 @@ async function init(){
     MY=r.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>((y.ngayTao&&y.ngayTao.toMillis())||0)-((x.ngayTao&&x.ngayTao.toMillis())||0));
     TL=(a.data()||{}).danh_sach||[];if(b.exists&&(b.data().danh_sach||[]).length)TT=b.data().danh_sach;
   }catch(e){console.error(e);g('tree').innerHTML='<div class="dim">Không tải được. <button class="k2" onclick="location.reload()">Thử lại</button></div>';return}
-  renderAll();
+  renderAll();if(MY.length)selStory(MY[0].id);
 }
 async function loadCh(){
-  const [a,b]=await Promise.all([sref().collection('chuong').orderBy('thutu').get(),sref().collection('bannhap').get()]),dr={};
+  const [a,b]=await Promise.all([sref().collection('chuong').get(),sref().collection('bannhap').get().catch(e=>{console.warn('bannhap',e);return{docs:[]}})]),dr={};
   b.docs.forEach(d=>dr[d.id]={id:d.id,...d.data()});
   CH=a.docs.map(d=>({id:d.id,...d.data(),draft:dr[d.id]||null}));
   b.docs.forEach(d=>{if(!CH.some(c=>c.id===d.id))CH.push({id:d.id,tenchuong:d.data().tenchuong,thutu:d.data().thutu||9999,trangthaichuong:'nhap',draft:dr[d.id],only:true,noidung:''})});
-  CH.sort((x,y)=>(x.thutu||0)-(y.thutu||0));
+  CH.sort((x,y)=>(x.thutu||9999)-(y.thutu||9999));
   if(CAN){for(const c of CH){if(c.trangthaichuong==='len_lich'&&!c.anBoi&&c.lichxuatban&&c.lichxuatban.toMillis()<=Date.now()&&c.draft){try{const bt=db.batch();bt.update(cref(c.id),{tenchuong:c.draft.tenchuong||c.tenchuong,noidung:asHtml(c.draft.noidung),trangthaichuong:'da_xuat_ban',ngayxuatban:c.lichxuatban});bt.delete(bref(c.id));bt.update(sref(),{chuongMoiNhatAt:c.lichxuatban});await bt.commit();Object.assign(c,{trangthaichuong:'da_xuat_ban',noidung:asHtml(c.draft.noidung),draft:null})}catch(e){console.warn('due',e)}}}
     const s=SEL(),n=pubN(),u={};if(s&&s.soChuong!==n)u.soChuong=n;if(s&&n===0&&s.congkhai&&!s.anBoi){u.congkhai=false;toast('Truyện không còn chương nào đã đăng nên tạm ẩn khỏi độc giả.')}
     if(Object.keys(u).length)try{await sref().update(u);Object.assign(s,u)}catch(e){console.warn(e)}}
@@ -105,14 +105,14 @@ const lab=c=>c.trangthaichuong==='len_lich'?' <i>• hẹn lịch</i>':(c.only||
 const actHtml=s=>`<button class="k2" data-a="pub" ${s.anBoi?'disabled':''}>${s.congkhai?'Gỡ xuất bản':'Xuất bản truyện'}</button><button class="k2" data-a="edit">Sửa</button><button class="k2" data-a="ana">Phân tích</button><button class="k2 red" data-a="del">Xóa</button>`;
 function renderAll(){
   const t=g('tree');
-  t.innerHTML=MY.length?MY.map(s=>{const o=s.id===SID;return `<div class="ts${o?' on':''}" data-s="${esc(s.id)}"><b>${esc(s.tentruyen)}</b><small>${esc(s.theloai||'')} • ${o?pubN():s.soChuong||0} chương • ${esc(s.trangthai||'')}${s.congkhai?'':' • chưa xuất bản'}</small></div>`+(o?`<div class="mob acts">${actHtml(s)}</div>`+(CH.length?CH.map((c,i)=>`<div class="tc${E&&E.id===c.id?' on':''}" data-c="${c.id}">Chương ${i+1}. ${esc(cname(c))}${lab(c)}</div>`).join(''):'<div class="dim" style="padding:8px 16px">Chưa có chương. Bấm + Thêm chương.</div>'):'')}).join(''):'<div class="dim" style="margin-top:10px">Chưa có truyện. Bấm + Thêm truyện.</div>';
+  t.innerHTML=MY.length?MY.map(s=>{const o=s.id===SID;return `<div class="ts${o?' on':''}" data-s="${esc(s.id)}"><b>${esc(s.tentruyen)}</b><small>${esc(s.theloai||'')} • ${o?pubN():s.soChuong||0} chương • ${esc(s.trangthai||'')}${s.congkhai?'':' • chưa xuất bản'}</small></div>`+(o?`<div class="mob acts">${actHtml(s)}</div>`+(LERR?`<div class="hid">Không tải được chương (${esc(LERR)}). <button class="k2" data-a="retry">Thử lại</button></div>`:CH.length?CH.map((c,i)=>`<div class="tc${E&&E.id===c.id?' on':''}" data-c="${c.id}">Chương ${i+1}. ${esc(cname(c))}${lab(c)}</div>`).join(''):'<div class="dim" style="padding:8px 16px">Chưa có chương. Bấm + Thêm chương.</div>'):'')}).join(''):'<div class="dim" style="margin-top:10px">Chưa có truyện. Bấm + Thêm truyện.</div>';
   const s=SEL();g('sum').style.display=s?'':'none';
   g('sum').innerHTML=s?`<b>${esc(s.tentruyen)}</b> • ${esc(s.theloai||'')} • ${pubN()} chương • ${esc(s.trangthai||'')}<span class="chip${s.congkhai?' on':''}">${s.anBoi?'Bị ẩn':s.congkhai?'Đã xuất bản':'Chưa xuất bản'}</span><div class="acts">${actHtml(s)}</div>`+(s.anBoi?`<div class="hid">Bị ẩn bởi Admin ${esc(s.anBoiTen||'')}, lý do: ${esc(s.anBoiLyDo||'')}<br><button class="k2" data-a="appeal" style="margin-top:6px">Gửi kháng cáo</button></div>`:''):'';
   g('pNone').textContent=s?'Chưa chọn chương. Bấm 1 chương bên trái để sửa.':'Chọn một truyện bên trái, hoặc bấm + Thêm truyện.';
   g('pNone').style.display=pane==='none'?'':'none';g('pForm').style.display=pane==='form'?'':'none';g('pChap').style.display=pane==='chap'?'':'none';
   g('sg').dataset.v=pane==='form'?'story':pane==='chap'?'chap':'list';
 }
-async function selStory(id){if(id===SID&&pane==='none')return;if(!okLeave())return;SID=id;E=null;pane='none';CH=[];renderAll();try{await loadCh()}catch(e){toast('Không tải được chương.')}renderAll()}
+async function selStory(id,force){if(!force&&id===SID&&pane==='none')return;if(!okLeave())return;SID=id;E=null;pane='none';CH=[];LERR='';renderAll();try{await loadCh()}catch(e){console.error('loadCh',e);LERR=e.code||e.message||'lỗi không rõ';toast('Không tải được chương: '+LERR)}renderAll()}
 function openForm(isNew){
   if(!okLeave())return;if(!isNew&&!SEL())return toast('Chọn 1 truyện trước đã.');
   if(isNew){if(!CAN)return;SID=null;CH=[];E=null}formNew=isNew;pane='form';const s=isNew?{}:SEL();
@@ -147,7 +147,7 @@ async function uploadCover(f){
   busy=false;showCov();
 }
 async function togglePub(){
-  const s=SEL();if(!s||s.anBoi)return;
+  const s=SEL();if(!s||s.anBoi)return;if(LERR)return alert('Chưa tải được danh sách chương nên chưa kiểm tra được. Bấm Thử lại ở danh sách chương bên trái.');
   try{
     if(s.congkhai){if(!confirm('Gỡ xuất bản? Độc giả sẽ không thấy truyện nữa, dữ liệu vẫn giữ nguyên.'))return;await sref().update({congkhai:false});s.congkhai=false;toast('Đã gỡ xuất bản.')}
     else{const m=[];if(!(s.biatruyen||'').startsWith('http'))m.push('Ảnh bìa');if(!(s.gioithieu||'').trim())m.push('Giới thiệu');if(m.length)return alert('Còn thiếu: '+m.join(', ')+'. Bấm Sửa để bổ sung.');
@@ -184,7 +184,7 @@ function openChap(id,isNew){
 }
 function cnt(){const n=plainLen(cleanHtml(g('cEd').innerHTML)),m=minC(),ok=n>=m&&!E.lock;g('cCnt').textContent=`${n} / ${m} ký tự tối thiểu`;g('bPub').disabled=!ok;g('bSch').disabled=!ok;[g('bDr'),g('bDel')].forEach(b=>b.disabled=E.lock);g('cEd').contentEditable=!E.lock}
 async function afterOp(msg){
-  dirty=false;await loadCh();const id=E&&E.id;E=null;if(CH.some(c=>c.id===id)){openChap(id)}else{pane='none';renderAll()}toast(msg);
+  dirty=false;try{await loadCh();LERR=''}catch(e){console.error('loadCh',e);LERR=e.code||e.message||'lỗi';toast('Đã lưu, nhưng chưa tải lại được danh sách chương: '+LERR)}const id=E&&E.id;E=null;if(CH.some(c=>c.id===id)){openChap(id)}else{pane='none';renderAll()}toast(msg);
 }
 function remind(){const s=SEL();if(s&&!s.congkhai){toast('Chương đã lưu, nhưng truyện chưa xuất bản nên độc giả chưa thấy. Hãy bấm "Xuất bản truyện".');pane='none';E=null;renderAll();setTimeout(()=>{const b=$$('[data-a="pub"]').find(x=>x.offsetParent);if(b){b.scrollIntoView({behavior:'smooth',block:'center'});b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash')}},200)}}
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -213,7 +213,7 @@ async function delChap(){
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-s],[data-c],[data-a]');if(!t)return;
   if(t.dataset.s)selStory(t.dataset.s);else if(t.dataset.c)openChap(t.dataset.c);
-  else{const a=t.dataset.a;if(a==='pub')togglePub();else if(a==='edit')openForm(false);else if(a==='del')delStory();else if(a==='appeal')appeal();else if(a==='ana'&&SID)location.href='phan-tich.html?id='+encodeURIComponent(SID)}
+  else{const a=t.dataset.a;if(a==='pub')togglePub();else if(a==='edit')openForm(false);else if(a==='del')delStory();else if(a==='appeal')appeal();else if(a==='retry')selStory(SID,true);else if(a==='ana'&&SID)location.href='phan-tich.html?id='+encodeURIComponent(SID)}
 });
 g('addS').onclick=()=>openForm(true);g('addC').onclick=()=>{if(!SID)return alert('Chọn 1 truyện trước đã.');openChap(null,true)};
 g('bk').onclick=()=>{if(!okLeave())return;pane='none';E=null;renderAll()};g('fX').onclick=()=>{if(!okLeave())return;pane='none';renderAll()};
