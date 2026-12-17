@@ -27,7 +27,7 @@ main{flex:1}a{color:inherit;text-decoration:none}button{font-family:inherit;curs
 .mcard{background:#fff;border-radius:16px;padding:22px;width:min(400px,100%);position:relative;text-align:center}
 .mcard .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:22px}
 .mcard h3{margin:0 0 8px;color:var(--navy)}.mcard p{color:#555;font-size:14px;line-height:1.6}
-.wrap{max-width:1100px;margin:0 auto;padding:16px 20px}
+.wrap{width:100%;max-width:1100px;margin:0 auto;padding:16px 20px}
 .tabs{position:sticky;top:58px;z-index:40;background:var(--page);display:flex;gap:6px;overflow-x:auto;padding:10px 20px;border-bottom:1px solid var(--line);scrollbar-width:none}
 .tab{border:1px solid #d8d0bd;background:#fff;border-radius:999px;padding:8px 16px;font-weight:600;white-space:nowrap;color:var(--navy)}
 .tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -48,3 +48,5 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:22px 12px}
 .hd.hd-no-search .brand.brand-full .logo-ic{width:54px;height:31px}
 .hd.hd-no-search .brand.brand-full .logo-word{font-size:24px}
 @media(max-width:768px){.hd.hd-no-search .brand.brand-full .logo-word{font-size:20px}.hd.hd-no-search .brand.brand-full small{font-size:10px}.hd.hd-no-search .brand.brand-full small:before,.hd.hd-no-search .brand.brand-full small:after{width:8px}}
+
+html,body{max-width:100%}body{overflow-x:hidden}main{min-width:0}
