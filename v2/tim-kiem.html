@@ -9,8 +9,9 @@
 .sb .r1{display:flex}.sb .r1 input{flex:1;min-width:0;padding:11px 14px;border:1px solid #d8d0bd;border-radius:999px 0 0 999px;font:inherit}
 .sb .r1 button{border:0;background:var(--navy);border-radius:0 999px 999px 0;padding:0 18px;display:flex;align-items:center}
 .sb .r2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.sb select{flex:1;min-width:120px;padding:10px;border:1px solid #d8d0bd;border-radius:10px;background:#fff;font:inherit;font-size:14px}
-.btn-clr{border:1px solid #d8d0bd;background:#fff;color:var(--navy);border-radius:10px;padding:0 14px;min-height:40px;font:inherit;font-size:14px;font-weight:600;white-space:nowrap}
-.btn-clr:hover{background:#f7f3e8}
+.btn-clr{border:1px solid #d49b42;background:var(--gold);color:var(--navy);border-radius:10px;padding:0 16px;min-height:40px;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(233,179,95,.35)}
+.btn-clr:hover{background:#dfa54c}
+.btn-clr:active{transform:translateY(1px)}
 #cnt{color:var(--mute);font-size:13px;margin:0 0 12px}
 .empty{text-align:center;padding:40px 0;color:var(--mute)}.empty svg{opacity:.35;margin-bottom:8px}
 .pg{display:flex;justify-content:center;gap:6px;margin:24px 0;flex-wrap:wrap}.pg button{min-width:36px;height:36px;border:1px solid #d8d0bd;background:#fff;border-radius:8px;color:var(--navy);font-weight:600}.pg button.on{background:var(--navy);color:#fff}.pg button:disabled{opacity:.4}
@@ -21,7 +22,7 @@
 <body><header id="hd"></header>
 <main class="wrap">
 <form class="sb" id="f"><div class="r1"><input id="q" placeholder="Tìm tên truyện..." aria-label="Tìm tên truyện"><button type="submit" aria-label="Tìm kiếm"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5"/></svg></button></div>
-<div class="r2"><select id="tl" aria-label="Thể loại"><option value="">Thể loại: Tất cả</option></select><select id="tt" aria-label="Trạng thái"><option value="">Trạng thái: Tất cả</option><option>Đang ra</option><option>Hoàn thành</option></select><button type="button" class="btn-clr" id="clr-form">Xóa bộ lọc</button></div></form>
+<div class="r2"><select id="tl" aria-label="Thể loại"><option value="">Thể loại: Tất cả</option></select><select id="tt" aria-label="Trạng thái"><option value="">Trạng thái: Tất cả</option><option>Đang ra</option><option>Hoàn thành</option></select><button type="button" class="btn-clr" id="clr-form">Xóa</button></div></form>
 <div id="out"></div></main>
 <footer id="footer"></footer>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
