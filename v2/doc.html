@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="vi"><head><script src="js/theme.js?v=1"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Đọc truyện - ReadPen</title><meta name="theme-color" content="#FDFBF4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=EB+Garamond:ital,wght@0,700;1,500&family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=8">
 <style>
-:root{--bg:#fff;--fg:#1a1a1a;--fs:18.5px;--lh:1.9}
-body{display:block;background:var(--bg);color:var(--fg)}
+:root{--rbg:#fff;--rfg:#1a1a1a;--fs:18.5px;--lh:1.9}
+body{display:block;background:var(--rbg);color:var(--rfg)}
 .in{max-width:700px;margin:0 auto;padding:0 18px}
 .l1{font-size:12px;opacity:.6;margin-top:16px;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .l2{font:700 20px/1.3 'Noto Serif',serif;margin:2px 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid rgba(128,128,128,.3)}
+.bar{position:sticky;top:0;z-index:20;background:var(--rbg);border-bottom:1px solid rgba(128,128,128,.3)}
 .l3{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;padding:8px 0 4px}.l3 b{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px;cursor:pointer}.l3 b.full{white-space:normal;overflow:visible;line-height:1.35}.bar,.bar .in{min-width:0;max-width:100%}.tb{flex-wrap:wrap}body{overflow-x:hidden}
 .tb,.tb2{display:flex;gap:8px;position:relative}.tb{padding:4px 0 8px}
 .k,.tb button,.tb2 button,.act2 button{border:1px solid rgba(128,128,128,.55);background:transparent;color:inherit;border-radius:999px;min-width:40px;height:36px;padding:0 12px;font:600 14px 'Be Vietnam Pro',sans-serif;display:inline-flex;align-items:center;justify-content:center}
@@ -19,10 +19,10 @@ body{display:block;background:var(--bg);color:var(--fg)}
 .n2{display:flex;justify-content:space-between;align-items:center;margin:18px 0 12px}
 .act2{display:flex;gap:8px;justify-content:center;position:relative;margin-bottom:8px}
 .end{text-align:center;margin:20px 0;line-height:1.7;font-size:14px}.end .k{margin-top:10px}
-.pop{color:#1a1a1a}.pop button{color:#1a1a1a!important;background:#fff!important;border:0!important;border-radius:0!important}
-#ap{right:auto;left:0;top:100%;padding:14px 16px;width:auto}#ap .r{display:flex;gap:14px;justify-content:center;margin:0 0 12px}#ap .r:last-child{margin:0}#ap button{width:46px;height:46px;min-width:0;padding:0;border-radius:50%!important;border:1px solid #bbb!important;display:inline-flex;align-items:center;justify-content:center;font:700 15px 'Be Vietnam Pro',sans-serif;gap:1px}#ap button.sw{box-shadow:0 0 0 1px #ccc}#ap button.sw.on{border:3px solid #E9B35F!important}#ap button:active{background:#eee!important}
-.mcard{color:#1a1a1a}.ti{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eee;background:#fff;padding:10px;font:inherit;font-size:14px;color:#1a1a1a}.ti.on{background:#f7f3e8;font-weight:700}
-.rp label{display:block;text-align:left;margin:6px 0;font-size:14px}.rp textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font:inherit;margin:6px 0}
+.pop{color:var(--text)}.pop button{color:var(--text)!important;background:var(--surface)!important;border:0!important;border-radius:0!important}
+#ap{right:auto;left:0;top:100%;padding:14px 16px;width:auto}#ap .r{display:flex;gap:14px;justify-content:center;margin:0 0 12px}#ap .r:last-child{margin:0}#ap button{width:46px;height:46px;min-width:0;padding:0;border-radius:50%!important;border:1px solid var(--line)!important;display:inline-flex;align-items:center;justify-content:center;font:700 15px 'Be Vietnam Pro',sans-serif;gap:1px}#ap button.sw{box-shadow:0 0 0 1px #ccc}#ap button.sw.on{border:3px solid #E9B35F!important}#ap button:active{background:var(--line2)!important}
+.mcard{color:var(--text)}.ti{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line2);background:var(--surface);padding:10px;font:inherit;font-size:14px;color:var(--text)}.ti.on{background:var(--surface2);font-weight:700}
+.rp label{display:block;text-align:left;margin:6px 0;font-size:14px}.rp textarea{width:100%;padding:10px;border:1px solid var(--input-line);border-radius:10px;font:inherit;margin:6px 0}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;z-index:200}
 @media print{body{display:none!important}}
 </style></head>
@@ -31,13 +31,16 @@ body{display:block;background:var(--bg);color:var(--fg)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="js/firebase.js?v=5"></script><script src="js/layout.js?v=5"></script>
+<script src="js/firebase.js?v=8"></script><script src="js/layout.js?v=8"></script>
 <script>
 const P=new URLSearchParams(location.search),ID=P.get('id'),app=document.getElementById('app'),inc=firebase.firestore.FieldValue.increment,eid=encodeURIComponent(ID||'');
-const BGS=[['Nền trắng','#fff','#1a1a1a'],['Nền giấy','#f5efe6','#1a1a1a'],['Nền tối','#1a1a1a','#f5efe6']];
-let pref=Object.assign({fs:18.5,lh:1.9,c:0},JSON.parse(localStorage.getItem('rp_reader')||'{}'));
-if(!BGS[pref.c])pref.c=0;
-function applyPref(){const r=document.documentElement.style;r.setProperty('--fs',pref.fs+'px');r.setProperty('--lh',pref.lh);r.setProperty('--bg',BGS[pref.c][1]);r.setProperty('--fg',BGS[pref.c][2]);document.querySelector('meta[name=theme-color]').content=BGS[pref.c][1];localStorage.setItem('rp_reader',JSON.stringify(pref))}
+window.RP_OWN_THEME_COLOR=1;
+const BGS=[['Nền trắng','#fff','#1a1a1a'],['Nền giấy','#f5efe6','#1a1a1a'],['Nền tối','#121212','#E4E4E7']];
+const SV0=JSON.parse(localStorage.getItem('rp_reader')||'{}');
+// Chưa từng tự chọn màu nền thì theo chế độ chung của web; đã chọn thì giữ lựa chọn riêng của người đọc.
+let pref=Object.assign({fs:18.5,lh:1.9},SV0,{c:BGS[SV0.c]?SV0.c:(window.RPTheme&&RPTheme.dark()?2:0),cSet:!!BGS[SV0.c]});
+document.addEventListener('rp-theme',()=>{if(!pref.cSet){pref.c=RPTheme.dark()?2:0;applyPref();if(document.getElementById('ap')&&document.getElementById('ap').classList.contains('open'))drawAa()}});
+function applyPref(){const r=document.documentElement.style;r.setProperty('--fs',pref.fs+'px');r.setProperty('--lh',pref.lh);r.setProperty('--rbg',BGS[pref.c][1]);r.setProperty('--rfg',BGS[pref.c][2]);document.querySelector('meta[name=theme-color]').content=BGS[pref.c][1];localStorage.setItem('rp_reader',JSON.stringify(Object.assign({fs:pref.fs,lh:pref.lh},pref.cSet?{c:pref.c}:{})))}
 applyPref();
 let S,LIST=[],CUR=-1,curId='',READY=false,uiFor=null,LD=null,ldP=null,st={},lastPct=-99,timer=0,raf=0,fresh=P.get('s')==='0',liked=false;
 const toast=t=>{const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)};
@@ -99,7 +102,7 @@ function drawAa(){
 <div class="r"><button data-f="-1" aria-label="Giảm cỡ chữ" title="Chữ nhỏ hơn"><span style="font-size:13px">A</span>−</button><button data-f="1" aria-label="Tăng cỡ chữ" title="Chữ to hơn"><span style="font-size:21px">A</span>+</button></div>
 <div class="r"><button data-l="-1" aria-label="Giảm giãn dòng" title="Dòng sát lại">${ln([7,11,15])}</button><button data-l="1" aria-label="Tăng giãn dòng" title="Dòng thưa ra">${ln([4,11,18])}</button></div>`;
   const re=()=>{applyPref();drawAa()};
-  p.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pref.c=+b.dataset.c;re()});
+  p.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pref.c=+b.dataset.c;pref.cSet=true;re()});
   p.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{pref.fs=Math.max(12,Math.min(34,pref.fs+(+b.dataset.f)));re()});
   p.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{pref.lh=Math.max(1.4,Math.min(2.6,+(pref.lh+0.1*(+b.dataset.l)).toFixed(1)));re()});
 }

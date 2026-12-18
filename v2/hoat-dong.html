@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="vi"><head><title>Hoạt động - ReadPen</title><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FDFBF4">
+<html lang="vi"><head><script src="js/theme.js?v=1"></script><title>Hoạt động - ReadPen</title><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FDFBF4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=EB+Garamond:ital,wght@0,700;1,500&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=8">
 <style>
-.tb{display:flex;gap:6px;margin-bottom:14px}.tb button{flex:1;border:1px solid #d8d0bd;background:#fff;border-radius:999px;padding:10px;font-weight:600;color:var(--navy)}.tb button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.r{display:flex;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:10px;margin-bottom:10px}.r .th{width:56px;flex-shrink:0}.r .m{min-width:0;flex:1}.r b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r .bs{display:flex;gap:6px;flex-shrink:0}
-.k{border:1px solid #d8d0bd;background:#fff;color:var(--navy);border-radius:999px;padding:8px 14px;font:600 13px 'Be Vietnam Pro',sans-serif;white-space:nowrap}.k.p{background:var(--navy);color:#fff;border-color:var(--navy)}
-.more{display:block;margin:12px auto}.bar2{display:flex;align-items:center;gap:8px;margin-top:6px}.bar2 i{flex:1;height:6px;border-radius:99px;background:#ebe5d6;overflow:hidden}.bar2 b{display:block;height:100%;background:var(--navy);border-radius:99px}.bar2 span{font-size:12px;font-weight:600;color:var(--navy);min-width:36px;text-align:right}
+.tb{display:flex;gap:6px;margin-bottom:14px}.tb button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:10px;font-weight:600;color:var(--ink)}.tb button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.r{display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:12px;padding:10px;margin-bottom:10px}.r .th{width:56px;flex-shrink:0}.r .m{min-width:0;flex:1}.r b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r .bs{display:flex;gap:6px;flex-shrink:0}
+.k{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 13px 'Be Vietnam Pro',sans-serif;white-space:nowrap}.k.p{background:var(--navy);color:#fff;border-color:var(--navy)}
+.more{display:block;margin:12px auto}.bar2{display:flex;align-items:center;gap:8px;margin-top:6px}.bar2 i{flex:1;height:6px;border-radius:99px;background:var(--line2);overflow:hidden}.bar2 b{display:block;height:100%;background:var(--navy);border-radius:99px}.bar2 span{font-size:12px;font-weight:600;color:var(--ink);min-width:36px;text-align:right}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;z-index:200}
 @media(max-width:520px){.r .bs{flex-direction:column}.r small{white-space:normal}}
 </style></head>
@@ -15,7 +15,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="js/firebase.js?v=6"></script><script src="js/layout.js?v=6"></script>
+<script src="js/firebase.js?v=8"></script><script src="js/layout.js?v=8"></script>
 <script>
 mountLayout();
 const ls=document.getElementById('ls'),inc=firebase.firestore.FieldValue.increment;let tab='dd',started=false;

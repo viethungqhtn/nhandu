@@ -1,23 +1,23 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="vi"><head><script src="js/theme.js?v=1"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ReadPen - Every Pen, A World.</title><meta name="theme-color" content="#FDFBF4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=EB+Garamond:ital,wght@0,700;1,500&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=8">
 <style>
 .top{display:flex;gap:26px;align-items:flex-start}.top .cv{width:230px;flex-shrink:0}.top .cv .cover{box-shadow:0 8px 24px rgba(10,53,96,.25)}
-.act{display:flex;flex-direction:column;gap:8px;margin-top:12px}.act .btn{padding:13px;font-size:15px;text-align:center}.act .btn.alt{background:#fff;color:var(--navy);border:1px solid var(--navy)}
-.inf{min-width:0;flex:1}.inf h1{font-family:'Noto Serif',serif;font-size:28px;line-height:1.25;margin:0 0 6px;color:var(--navy)}
-.inf .au{color:var(--goldtx);font-weight:600}.inf .au:hover{text-decoration:underline}.inf p{margin:8px 0;font-size:14px;color:#444}
-.sm{display:flex;gap:8px;margin-top:12px;position:relative}.sm button{border:1px solid #d8d0bd;background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;color:var(--navy);font-weight:600}.sm button.on{background:var(--navy);color:#fff}
-.sec{margin-top:26px}.sec h2{font-size:18px;color:var(--navy);margin:0 0 10px}
-.intro{overflow-wrap:anywhere;white-space:pre-line;line-height:1.75;font-size:15px;background:#fff;border-radius:12px;padding:14px 16px}.dim{color:var(--mute)}
+.act{display:flex;flex-direction:column;gap:8px;margin-top:12px}.act .btn{padding:13px;font-size:15px;text-align:center}.act .btn.alt{background:var(--surface);color:var(--ink);border:1px solid var(--navy)}
+.inf{min-width:0;flex:1}.inf h1{font-family:'Noto Serif',serif;font-size:28px;line-height:1.25;margin:0 0 6px;color:var(--ink)}
+.inf .au{color:var(--goldtx);font-weight:600}.inf .au:hover{text-decoration:underline}.inf p{margin:8px 0;font-size:14px;color:var(--text2)}
+.sm{display:flex;gap:8px;margin-top:12px;position:relative}.sm button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--ink);font-weight:600}.sm button.on{background:var(--navy);color:#fff}
+.sec{margin-top:26px}.sec h2{font-size:18px;color:var(--ink);margin:0 0 10px}
+.intro{overflow-wrap:anywhere;white-space:pre-line;line-height:1.75;font-size:15px;background:var(--surface);border-radius:12px;padding:14px 16px}.dim{color:var(--mute)}
 .chh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.chh h2{margin:0}
-.chh .tools{display:flex;gap:6px}.chh input{padding:8px 12px;border:1px solid #d8d0bd;border-radius:999px;font:inherit;font-size:13px;width:150px}.chh button{border:1px solid #d8d0bd;background:#fff;border-radius:999px;padding:8px 12px;font-size:13px;color:var(--navy);font-weight:600}
-.chl{background:#fff;border-radius:12px;overflow:hidden}.chl a{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #f0ebdd;font-size:14px}.chl a:hover{background:#f7f3e8}.chl a span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chl a span+span{color:var(--mute);font-size:12px;flex-shrink:0}
-.more{display:block;margin:12px auto;background:#fff;border:1px solid #d8d0bd;border-radius:999px;padding:9px 20px;color:var(--navy);font-weight:600}
+.chh .tools{display:flex;gap:6px}.chh input{padding:8px 12px;border:1px solid var(--line);border-radius:999px;font:inherit;font-size:13px;width:150px}.chh button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 12px;font-size:13px;color:var(--ink);font-weight:600}
+.chl{background:var(--surface);border-radius:12px;overflow:hidden}.chl a{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line2);font-size:14px}.chl a:hover{background:var(--surface2)}.chl a span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chl a span+span{color:var(--mute);font-size:12px;flex-shrink:0}
+.more{display:block;margin:12px auto;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 20px;color:var(--ink);font-weight:600}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;z-index:200}
-.rp label{display:block;text-align:left;margin:6px 0;font-size:14px}.rp textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font:inherit;margin:6px 0}
+.rp label{display:block;text-align:left;margin:6px 0;font-size:14px}.rp textarea{width:100%;padding:10px;border:1px solid var(--input-line);border-radius:10px;font:inherit;margin:6px 0}
 @media(max-width:768px){.top{flex-direction:column;align-items:center;text-align:center}.top .cv{width:62%;max-width:240px}.inf h1{font-size:23px}.sm{justify-content:center}.chh input{width:120px}}
 </style></head>
 <body><header id="hd"></header>
@@ -26,7 +26,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="js/firebase.js?v=5"></script><script src="js/layout.js?v=5"></script>
+<script src="js/firebase.js?v=8"></script><script src="js/layout.js?v=8"></script>
 <script>
 mountLayout();
 const ID=new URLSearchParams(location.search).get('id'),app=document.getElementById('app'),inc=firebase.firestore.FieldValue.increment;
@@ -62,7 +62,7 @@ function render(){
   app.innerHTML=`<div class="top"><div class="cv">${coverHtml(S.tentruyen,S.biatruyen)}<div class="act">${first?`<a class="btn" href="${link(first)}&s=0">${r&&r.done?'Đọc lại từ đầu':'Đọc từ đầu'}</a>`:''}${r&&!r.done?`<a class="btn alt" href="${link(r.c)}">Đọc tiếp · Chương ${r.n} · ${r.pct}%</a>`:''}</div></div>
 <div class="inf"><h1>${esc(S.tentruyen)}</h1>${S.tacgia_id&&authorName?`<a class="au" href="ho-so.html?u=${encodeURIComponent(S.tacgia_id)}">${esc(authorName)}</a>`:'<span class="au dim">Không xác định</span>'}
 <p>Thể loại: ${esc(S.theloai||'')} - Trạng thái: ${esc(S.trangthai||'')} - Số chương: ${CH.length} chương</p><p>Lượt đọc: <b id="ld">${fmtNum(S.luotDoc||0)}</b> - Yêu thích: <b id="lt">${fmtNum(S.luotThich||0)}</b></p>
-<div class="sm"><button id="like" class="${liked?'on':''}">${liked?'♥ Đã thích':'♡ Yêu thích'}</button><button id="share">↗ Chia sẻ</button><button id="dots" aria-label="Thêm">⋯</button><div class="pop" id="dm" style="top:100%;left:auto;right:0"><button class="btn" id="rpt" style="background:#fff;color:#1a1a1a;border-radius:0;width:100%;text-align:left">⚑ Báo cáo</button></div></div></div></div>
+<div class="sm"><button id="like" class="${liked?'on':''}">${liked?'♥ Đã thích':'♡ Yêu thích'}</button><button id="share">↗ Chia sẻ</button><button id="dots" aria-label="Thêm">⋯</button><div class="pop" id="dm" style="top:100%;left:auto;right:0"><button class="btn" id="rpt" style="background:var(--surface);color:var(--text);border-radius:0;width:100%;text-align:left">⚑ Báo cáo</button></div></div></div></div>
 <div class="sec"><h2>Giới thiệu</h2>${S.gioithieu&&S.gioithieu.trim()?`<div class="intro">${esc(S.gioithieu)}</div>`:'<div class="intro dim">Không tìm thấy phần giới thiệu tác phẩm này.</div>'}</div>
 <div class="sec"><div class="chh"><h2>Danh sách chương (${CH.length} chương)</h2><div class="tools"><button id="ord"></button><input id="fq" placeholder="Tìm chương..." aria-label="Tìm chương"></div></div><div id="chl"></div></div>
 <div class="sec" id="sim" style="display:none"><h2>Cùng thể loại</h2><div class="grid" id="simg"></div></div>`;
