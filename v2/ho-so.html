@@ -58,14 +58,19 @@ function editForm(){
 function pickAvatar(){
   const i=document.createElement('input');i.type='file';i.accept='image/jpeg,image/png,image/webp';
   i.onchange=async()=>{const f=i.files[0];if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type))return alert('Chỉ nhận ảnh JPG, PNG hoặc WebP.');if(f.size>5*1048576)return alert('Ảnh lớn hơn 5 MB.');
-    document.getElementById('chav').disabled=true;
     try{const u=URL.createObjectURL(f),im=new Image();await new Promise((o,x)=>{im.onload=o;im.onerror=x;im.src=u});
       const c=document.createElement('canvas');c.width=c.height=400;const x=c.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,400,400);URL.revokeObjectURL(u);
-      const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.85)),fd=new FormData();fd.append('file',bl,'avatar.jpg');fd.append('upload_preset','nhandu_bia');
-      const r=await fetch('https://api.cloudinary.com/v1_1/lbcmqtf4/image/upload',{method:'POST',body:fd}),d=await r.json();if(!r.ok||!d.secure_url)throw new Error((d.error&&d.error.message)||'Tải lên thất bại');
-      const url=d.secure_url.replace('/upload/','/upload/f_auto,q_auto/');await db.collection('tacgia').doc(UID).update({anhdaidien:url});
-      P0.anhdaidien=url;PROFILE.anhdaidien=url;render();paintAvatar();toast('Đã đổi avatar.')}
-    catch(e){console.error(e);toast('Chưa đổi được avatar: '+e.message);const b=document.getElementById('chav');if(b)b.disabled=false}};
+      const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.85)),pv=URL.createObjectURL(bl);
+      const m=modal(`<button class="x" aria-label="Đóng">×</button><h3>Ảnh đại diện mới</h3><img src="${pv}" alt="" style="width:160px;height:160px;border-radius:50%;object-fit:cover"><p style="font-size:13px;color:var(--mute)">Ảnh chỉ được tải lên khi bạn bấm Lưu.</p><button class="btn" id="avS">Lưu</button> <button class="k" id="avN">Hủy</button>`);
+      const done=()=>{URL.revokeObjectURL(pv);closeModal()};m.querySelector('.x').onclick=done;m.querySelector('#avN').onclick=done;
+      m.querySelector('#avS').onclick=async()=>{const b=m.querySelector('#avS');b.disabled=true;
+        try{const fd=new FormData();fd.append('file',bl,'avatar.jpg');fd.append('upload_preset','nhandu_bia');
+          const r=await fetch('https://api.cloudinary.com/v1_1/lbcmqtf4/image/upload',{method:'POST',body:fd}),d=await r.json();if(!r.ok||!d.secure_url)throw new Error((d.error&&d.error.message)||'Tải lên thất bại');
+          const url=d.secure_url.replace('/upload/','/upload/f_auto,q_auto/'),old=P0.anhdaidien||'';await db.collection('tacgia').doc(UID).update({anhdaidien:url});
+          if(/cloudinary\.com/.test(old))db.collection('bialoai').add({url:old,truyenId:'',uid:ME.uid,lyDo:'thay_avatar',taoAt:SV.serverTimestamp()}).catch(e=>console.warn('bialoai',e));
+          P0.anhdaidien=url;PROFILE.anhdaidien=url;done();render();paintAvatar();toast('Đã đổi avatar.')}
+        catch(e){console.error(e);b.disabled=false;toast('Chưa đổi được avatar: '+e.message)}};
+    }catch(e){console.error(e);alert('Không đọc được ảnh này.')}};
   i.click();
 }
 </script></body></html>

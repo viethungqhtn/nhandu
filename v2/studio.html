@@ -57,7 +57,7 @@
 <script>
 mountLayout({lite:true});
 const g=id=>document.getElementById(id),inc=firebase.firestore.FieldValue.increment,CLOUD='lbcmqtf4',PRESET='nhandu_bia';
-let LERR='',MY=[],SID=null,CH=[],pane='none',E=null,COV='',dirty=false,busy=false,formNew=false,CAN=true,TL=[],started=false,TT=['Đang ra','Hoàn thành'];
+let COVBLOB=null,COVPREV='',COVUP=null,LERR='',MY=[],SID=null,CH=[],pane='none',E=null,COV='',dirty=false,busy=false,formNew=false,CAN=true,TL=[],started=false,TT=['Đang ra','Hoàn thành'];
 const SEL=()=>MY.find(s=>s.id===SID),mobile=()=>innerWidth<=768;
 const toast=t=>{const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)};
 const sref=()=>db.collection('khotruyen').doc(SID),cref=i=>sref().collection('chuong').doc(i),bref=i=>sref().collection('bannhap').doc(i);
@@ -83,6 +83,7 @@ async function init(){
   g('gate').style.display='none';g('sw').style.display='block';
   const blocked=PROFILE.trangthai_tacgia==='bi_chan'&&(!PROFILE.khoaDen||PROFILE.khoaDen.toMillis()>Date.now()),adm=PROFILE.vaitro==='admin';
   CAN=!blocked&&!adm;
+  if(adm){g('sw').innerHTML='<div class="c2" style="text-align:center;padding:28px 18px"><h2 style="margin:0 0 8px;color:var(--ink)">Tài khoản admin không đăng truyện</h2><p style="color:var(--text2);line-height:1.6">Admin quản lý nội dung ở trang Quản trị. Nếu cần viết truyện, hãy dùng một tài khoản khác.</p><div class="acts" style="justify-content:center"><a class="btn" href="quan-tri.html">Vào Quản trị</a></div></div>';return}
   g('ban').innerHTML=blocked?'<div class="hid">Tài khoản đang bị khóa quyền viết. Bạn vẫn đọc truyện bình thường.</div>':adm?'<div class="hid" style="background:var(--warn-bg);border-color:var(--warn-line);color:var(--text)">Tài khoản admin không đăng truyện. Nếu cần viết, hãy dùng tài khoản khác.</div>':'';
   g('addS').style.display=g('addC').style.display=CAN?'':'none';
   try{const [r,a,b]=await Promise.all([db.collection('khotruyen').where('tacgia_id','==',ME.uid).get(),db.collection('danhmuc').doc('theloai').get(),db.collection('danhmuc').doc('trangthai').get()]);
@@ -118,34 +119,36 @@ function openForm(isNew){
   if(isNew){if(!CAN)return;SID=null;CH=[];E=null}formNew=isNew;pane='form';const s=isNew?{}:SEL();
   g('fTen').value=s.tentruyen||'';g('fTl').innerHTML='<option value="">— Chọn thể loại —</option>'+TL.map(x=>`<option>${esc(x)}</option>`).join('');g('fTl').value=s.theloai||'';
   g('fTt').innerHTML='<option value="">— Chọn trạng thái —</option>'+TT.map(x=>`<option>${esc(x)}</option>`).join('');g('fTt').value=s.trangthai||'';
-  g('fGt').value=s.gioithieu||'';g('fCnt').textContent=g('fGt').value.length+' / 350 ký tự';COV=s.biatruyen||'';showCov();dirty=false;renderAll();if(mobile())scrollTo(0,0);
+  g('fGt').value=s.gioithieu||'';g('fCnt').textContent=g('fGt').value.length+' / 350 ký tự';COV=s.biatruyen||'';if(COVPREV)URL.revokeObjectURL(COVPREV);COVPREV='';COVBLOB=null;COVUP=null;showCov();dirty=false;renderAll();if(mobile())scrollTo(0,0);
 }
-const showCov=()=>g('fCv').innerHTML=COV.startsWith('http')?`<img class="cvp" src="${esc(COV)}" alt="Bìa truyện">`:'<div class="dim">Chưa có bìa (bắt buộc)</div>';
+const showCov=()=>{const u=COVPREV||COV;g('fCv').innerHTML=(u.startsWith('http')||u.startsWith('blob:'))?`<img class="cvp" src="${esc(u)}" alt="Bìa truyện">${COVPREV?'<div class="dim" style="font-size:12px">Ảnh mới, chưa tải lên. Sẽ tải khi bấm Lưu tác phẩm.</div>':''}`:'<div class="dim">Chưa có bìa (bắt buộc)</div>'};
 async function saveStory(){
   if(busy)return alert('Bìa đang tải lên, chờ một chút rồi lưu nhé.');
   const v={tentruyen:g('fTen').value.trim(),theloai:g('fTl').value,trangthai:g('fTt').value,gioithieu:g('fGt').value.trim(),biatruyen:COV},m=[];
-  if(!v.tentruyen)m.push('Tên truyện');if(!v.theloai)m.push('Thể loại');if(!v.trangthai)m.push('Trạng thái');if(!v.gioithieu)m.push('Giới thiệu tác phẩm');if(!COV.startsWith('http'))m.push('Ảnh bìa');
+  if(!v.tentruyen)m.push('Tên truyện');if(!v.theloai)m.push('Thể loại');if(!v.trangthai)m.push('Trạng thái');if(!v.gioithieu)m.push('Giới thiệu tác phẩm');if(!COV.startsWith('http')&&!COVBLOB)m.push('Ảnh bìa');
   if(m.length)return alert('Còn thiếu:\n• '+m.join('\n• '));v.tukhoa=tukhoaLuu(v.tentruyen);
+  const oldUrl=(!formNew&&SEL())?(SEL().biatruyen||''):'';
+  if(COVBLOB){busy=true;g('fSave').disabled=true;try{if(!(COVUP&&COVUP.blob===COVBLOB))COVUP={blob:COVBLOB,url:await upl(COVBLOB)};v.biatruyen=COVUP.url}catch(e){busy=false;g('fSave').disabled=false;console.error(e);return alert('Chưa tải được bìa: '+e.message)}busy=false;g('fSave').disabled=false}
   try{
     if(formNew){const r=db.collection('khotruyen').doc();await r.set({...v,tacgia_id:ME.uid,congkhai:false,anBoi:false,soChuong:0,luotDoc:0,luotThich:0,luotChuongCuoi:'',chuongMoiNhatAt:SV.serverTimestamp(),ngayTao:SV.serverTimestamp()});MY.unshift({id:r.id,...v,tacgia_id:ME.uid,congkhai:false,soChuong:0,ngayTao:TS.now()});SID=r.id;CH=[];formNew=false}
     else{await sref().update(v);Object.assign(SEL(),v)}
+    COV=v.biatruyen;COVBLOB=null;COVUP=null;if(COVPREV)URL.revokeObjectURL(COVPREV);COVPREV='';if(oldUrl&&oldUrl!==v.biatruyen)logOldCover(oldUrl,SID,'thay_bia');
     dirty=false;pane='none';renderAll();toast('Đã lưu tác phẩm.');
   }catch(e){console.error(e);toast('Chưa lưu được. Kiểm tra đăng nhập và thử lại nhé.')}
 }
-async function uploadCover(f){
+async function pickCover(f){
   if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type))return alert('Chỉ nhận ảnh JPG, PNG hoặc WebP.');if(f.size>5*1048576)return alert('Ảnh lớn hơn 5 MB.');
-  busy=true;g('fCv').innerHTML='<div class="dim">Đang tải bìa lên…</div>';
   try{
     const u=URL.createObjectURL(f),im=new Image();await new Promise((o,x)=>{im.onload=o;im.onerror=x;im.src=u});
+    if(im.width<200||im.height<300){URL.revokeObjectURL(u);return alert('Ảnh quá nhỏ. Cần tối thiểu 200 × 300 điểm ảnh.')}
     const c=document.createElement('canvas');c.width=600;c.height=900;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,900);
     const k=Math.max(600/im.width,900/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(600-w)/2,(900-h)/2,w,h);URL.revokeObjectURL(u);
-    const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.85)),fd=new FormData();fd.append('file',bl,'bia.jpg');fd.append('upload_preset',PRESET);
-    const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`,{method:'POST',body:fd}),d=await r.json();
-    if(!r.ok||!d.secure_url)throw new Error((d.error&&d.error.message)||'Tải lên thất bại');
-    COV=d.secure_url.replace('/upload/','/upload/f_auto,q_auto/');dirty=true;
-  }catch(e){console.error(e);alert('Chưa tải được bìa: '+e.message)}
-  busy=false;showCov();
+    const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(COVPREV)URL.revokeObjectURL(COVPREV);
+    COVBLOB=bl;COVUP=null;COVPREV=URL.createObjectURL(bl);dirty=true;showCov();toast('Đã chọn ảnh. Ảnh chỉ được tải lên khi bạn bấm Lưu tác phẩm.');
+  }catch(e){console.error(e);alert('Không đọc được ảnh này.')}
 }
+async function upl(bl){const fd=new FormData();fd.append('file',bl,'bia.jpg');fd.append('upload_preset',PRESET);const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`,{method:'POST',body:fd}),d=await r.json();if(!r.ok||!d.secure_url)throw new Error((d.error&&d.error.message)||'Tải lên thất bại');return d.secure_url.replace('/upload/','/upload/f_auto,q_auto/')}
+async function logOldCover(url,tid,why){if(!/cloudinary\.com/.test(url||''))return;try{await db.collection('bialoai').add({url,truyenId:tid||'',uid:ME.uid,lyDo:why,taoAt:SV.serverTimestamp()})}catch(e){console.warn('bialoai',e)}}
 async function togglePub(){
   const s=SEL();if(!s||s.anBoi)return;if(LERR)return alert('Chưa tải được danh sách chương nên chưa kiểm tra được. Bấm Thử lại ở danh sách chương bên trái.');
   try{
@@ -158,7 +161,7 @@ async function togglePub(){
 }
 async function delStory(){
   const s=SEL();if(!s)return;if(!confirm('Truyện và mọi chương sẽ bị xóa vĩnh viễn.\nTruyện: '+s.tentruyen))return;if(!confirm('Chắc chắn xóa? Xác nhận lần 2 — xóa rồi không khôi phục được.'))return;
-  try{if(!CH.length)await loadCh();const bt=db.batch();CH.forEach(c=>{bt.delete(cref(c.id));bt.delete(bref(c.id))});bt.delete(sref());await bt.commit();MY=MY.filter(x=>x.id!==s.id);SID=null;CH=[];E=null;pane='none';dirty=false;renderAll();toast('Đã xóa truyện.')}
+  try{if(!CH.length)await loadCh();const bt=db.batch();CH.forEach(c=>{bt.delete(cref(c.id));bt.delete(bref(c.id))});bt.delete(sref());await bt.commit();logOldCover(s.biatruyen,s.id,'xoa_truyen');MY=MY.filter(x=>x.id!==s.id);SID=null;CH=[];E=null;pane='none';dirty=false;renderAll();toast('Đã xóa truyện.')}
   catch(e){console.error(e);toast('Chưa xóa được. Thử lại nhé.')}
 }
 function appeal(){
@@ -217,7 +220,7 @@ document.addEventListener('click',e=>{
 });
 g('addS').onclick=()=>openForm(true);g('addC').onclick=()=>{if(!SID)return alert('Chọn 1 truyện trước đã.');openChap(null,true)};
 g('bk').onclick=()=>{if(!okLeave())return;pane='none';E=null;renderAll()};g('fX').onclick=()=>{if(!okLeave())return;pane='none';renderAll()};
-g('fSave').onclick=saveStory;g('fAdd').onclick=()=>{if(busy)return;const i=document.createElement('input');i.type='file';i.accept='image/jpeg,image/png,image/webp';i.onchange=()=>uploadCover(i.files[0]);i.click()};
+g('fSave').onclick=saveStory;g('fAdd').onclick=()=>{if(busy)return;const i=document.createElement('input');i.type='file';i.accept='image/jpeg,image/png,image/webp';i.onchange=()=>pickCover(i.files[0]);i.click()};
 ['fTen','fTl','fTt'].forEach(i=>g(i).oninput=()=>dirty=true);g('fGt').oninput=()=>{dirty=true;g('fCnt').textContent=g('fGt').value.length+' / 350 ký tự'};
 g('cTen').oninput=()=>dirty=true;g('cEd').oninput=()=>{dirty=true;cnt()};
 g('cEd').addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});
