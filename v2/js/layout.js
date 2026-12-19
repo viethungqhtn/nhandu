@@ -31,7 +31,7 @@ function paintAvatar(){
   a.innerHTML=`<button class="avatar-btn" id="av" aria-label="Tài khoản">${AV()?`<img src="${esc(AV())}" alt="" referrerpolicy="no-referrer">`:esc(nm[0].toUpperCase())}</button><div class="pop" id="user-menu"><a href="ho-so.html">Hồ sơ</a><a href="hoat-dong.html">Hoạt động</a><a href="dieu-khoan.html">Điều khoản</a><a href="lien-he.html">Liên hệ</a><a href="cai-dat.html">Cài đặt</a>${isStaff()?'<a href="quan-tri.html">Quản trị</a>':''}<button id="thm2" class="mob-only"></button><button id="lo">Đăng xuất</button></div>`;
   $('#av').onclick=e=>{e.stopPropagation();document.querySelectorAll('.pop').forEach(x=>x.classList.remove('open'));$('#user-menu').classList.toggle('open')};
   $('#user-menu').onclick=e=>e.stopPropagation();
-  $('#thm2').onclick=()=>setTheme(RPTheme.dark()?'sang':'toi');paintTheme();
+  $('#thm2').onclick=()=>{setTheme(RPTheme.dark()?'sang':'toi');$('#user-menu').classList.remove('open')};paintTheme();
   $('#lo').onclick=async()=>{await auth.signOut();openLogin()};
 }
 function modal(html){closeModal();const m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML=`<div class="mcard" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(m);return m}
